@@ -534,3 +534,7 @@ tr:hover td{background:rgba(148,163,184,.07)}
 /* enlaces-botón («Ver clasificación completa»…) y marcas de nivel: más fáciles de tocar y leer */
 button.lnk{min-height:32px}
 .tpip{font-size:12px}
+/* once del mes / de la temporada: nombres y clubes legibles */
+.xp b{font-size:12px}
+.xp span{font-size:11.5px}
+@media (max-width:560px){.xp b{font-size:12px}.xp{min-width:72px;padding:3px 5px}}

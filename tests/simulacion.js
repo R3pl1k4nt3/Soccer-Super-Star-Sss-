@@ -3,7 +3,8 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const srcs=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1].split('?')[0]);
+/* también los que se cargan con document.write (escudos reales, solo en la copia local) */
+const srcs=[...html.matchAll(/<script src="([^"]+)"><\\?\/script>/g)].map(m=>m[1].split('?')[0]);
 /* un navegador mínimo: lo justo para que el juego pinte y guarde sin pantalla */
 const noop=()=>{},cls={add:noop,remove:noop,contains:()=>false};
 const el={innerHTML:'',scrollTop:0,value:'',style:{},classList:cls,setAttribute:noop,getAttribute:()=>null,focus:noop,contains:()=>true,appendChild:noop,remove:noop,querySelector:()=>null,querySelectorAll:()=>[]};

@@ -7,7 +7,7 @@
      npx playwright install --with-deps chromium webkit
      node tests/auditoria-movil.js [partidos]
    Variables opcionales: AUD_SOLO=pixel-7,iphone-se (solo esos móviles), AUD_SIN_LIGHTHOUSE=1. */
-const fs=require("fs"),path=require("path"),http=require("http"),{execFile}=require("child_process");
+const fs=require("fs"),path=require("path"),http=require("http"),zlib=require("zlib"),{execFile}=require("child_process");
 /* Lighthouse se lanza sin bloquear Node: el servidor de la página corre en este mismo proceso */
 const correr=(cmd,args,o)=>new Promise((ok,ko)=>{const p=execFile(cmd,args,o,(e)=>e?ko(e):ok());p.stdout&&p.stdout.pipe(process.stdout);p.stderr&&p.stderr.pipe(process.stderr);});
 const root=path.join(__dirname,'..'),out=path.join(root,'informe'),PORT=8137,URL0=`http://127.0.0.1:${PORT}/index.html`;
@@ -27,8 +27,13 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 function servidor(){
  return new Promise(ok=>{const s=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(root,p);
+  /* los escudos reales solo existen en la copia local: aquí se sirven vacíos (como si no estuvieran) */
+  if(/-reales\.js$/.test(p)&&!fs.existsSync(f)){res.writeHead(200,{'Content-Type':MIME['.js']});res.end('');return;}
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end('no');return;}
-  res.writeHead(200,{'Content-Type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(res);
+  /* como GitHub Pages: texto comprimido con gzip y caché revalidable */
+  const ty=MIME[path.extname(f).toLowerCase()]||'application/octet-stream',h={'Content-Type':ty,'Cache-Control':'no-cache'};
+  if(/text|javascript|json|svg|manifest/.test(ty)&&/gzip/.test(req.headers['accept-encoding']||'')){h['Content-Encoding']='gzip';h['Vary']='Accept-Encoding';res.writeHead(200,h);res.end(zlib.gzipSync(fs.readFileSync(f)));return;}
+  res.writeHead(200,h);fs.createReadStream(f).pipe(res);
  });s.listen(PORT,'127.0.0.1',()=>ok(s));});
 }
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);

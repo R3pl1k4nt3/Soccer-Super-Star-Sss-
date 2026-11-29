@@ -55,6 +55,8 @@ function interactivos(){
 }
 /* lo de detrás de una ventana abierta no se puede tocar: se mira solo la ventana */
 /* barra o caja fija a la que pertenece (lo que se desplaza por debajo de una barra fija no cuenta como montado) */
+/* dentro de columnas CSS (modo horizontal) WebKit da posiciones poco fiables: no se comparan */
+function enColumnas(el){for(var p=el.parentElement;p&&p!==document.body;p=p.parentElement){if(getComputedStyle(p).columnCount!=="auto")return true;}return false;}
 function capaFija(el){for(var p=el;p&&p!==document.body;p=p.parentElement){var q=getComputedStyle(p).position;if(q==="fixed"||q==="sticky")return p;}return null;}
 /* parte del elemento que se ve de verdad: lo que queda fuera de una caja con desplazamiento no se ve ni se puede tocar */
 function rectVisible(el){var r=el.getBoundingClientRect(),a={l:r.left,t:r.top,r:r.right,b:r.bottom};
@@ -74,7 +76,7 @@ function revisar(){
  add('Botón demasiado pequeño para el dedo (menos de 24 px)','alta',muy);
  add('Botón justo para el dedo (24–40 px; se recomiendan 44)','baja',peq);
  /* 2. botones que se pisan */
- var pis=[],fx=ints.map(capaFija),vr=ints.map(rectVisible);
+ var pis=[],fx=ints.map(capaFija),vr=ints.map(function(el){return enColumnas(el)?null:rectVisible(el);});
  for(var i=0;i<ints.length&&i<400;i++){var a=vr[i];if(!a)continue;
   for(var j=i+1;j<ints.length&&j<400;j++){var b=vr[j];if(!b||fx[i]!==fx[j]||ints[i].contains(ints[j])||ints[j].contains(ints[i]))continue;
    var ox=Math.min(a.r,b.r)-Math.max(a.l,b.l),oy=Math.min(a.b,b.b)-Math.max(a.t,b.t);
@@ -112,6 +114,8 @@ function revisar(){
  var fijos=[].slice.call(document.body.querySelectorAll('*')).filter(function(el){var p=getComputedStyle(el).position;return (p==='fixed'||p==='sticky')&&!el.closest('.modal,.busy,#toasts')&&visRect(el)&&!el.classList.contains('md');});
  /* se cuenta la superficie que ocupan (una columna lateral fija no tapa el contenido de al lado como una barra) */
  fijos=fijos.filter(function(el){return !fijos.some(function(o){return o!==el&&o.contains(el);});});
+ /* una columna lateral fija (p. ej. la crónica del partido en horizontal) no es una barra: no tapa lo de al lado */
+ fijos=fijos.filter(function(el){return el.getBoundingClientRect().width>=vw*0.6;});
  var area=0;fijos.forEach(function(el){var r=el.getBoundingClientRect(),w=Math.min(vw,r.right)-Math.max(0,r.left),h=Math.min(vh,r.bottom)-Math.max(0,r.top);if(w>0&&h>0)area+=w*h;});
  var cub=Math.min(100,Math.round(area/(vw*vh)*100));
  if(cub>30)add('Las barras fijas tapan mucha pantalla','media',[cub+'% de la pantalla: '+fijos.slice(0,4).map(desc).join(', ')]);
@@ -241,7 +245,7 @@ async function partidoEnDirecto(num){
  R.partidos++;await cerrarVentanas();pendientes();g.render();return true;
 }
 async function run(o){
- opts=o||{};vigilar();var t0=performance.now(),g=G();
+ opts=o||{};vigilar();seen={};cur="inicio";R.screens=[];R.errores=[];R.tareasLargas=[];R.cls=[];R.saltos=[];R.renders=[];R.ticks=[];R.bloqueos={probados:0,ok:0};R.partidos=0;R.notas=[];var t0=performance.now(),g=G();
  R.dispositivo={ua:navigator.userAgent,ancho:root.innerWidth,alto:root.innerHeight,dpr:root.devicePixelRatio,tactil:navigator.maxTouchPoints>0,idioma:typeof LANG!=='undefined'?LANG:'es'};
  var mv=document.querySelector('meta[name=viewport]');R.viewport=mv?mv.content:'';
  if(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/.test(R.viewport))R.notas.push('La página impide ampliar con los dedos (viewport): malo para accesibilidad.');
@@ -280,8 +284,8 @@ async function run(o){
  var tk=R.ticks.map(function(x){return x.ms;}).sort(function(a,b){return a-b;});R.minuto={n:tk.length,mediana:tk.length?tk[Math.floor(tk.length/2)]:null,max:tk.length?tk[tk.length-1]:null};
  R.clsTotal=+R.cls.reduce(function(a,b){return a+b.v;},0).toFixed(3);
  if(performance.memory)R.memoriaMB=Math.round(performance.memory.usedJSHeapSize/1048576);
- delete R.renders;delete R.ticks;
- return JSON.parse(JSON.stringify(R));
+ var out=JSON.parse(JSON.stringify(R));delete out.renders;delete out.ticks;R.renders=[];R.ticks=[];
+ return out;
 }
 root.AUD={run:run,check:check,revisar:revisar};
 })(typeof window!=='undefined'?window:this);
