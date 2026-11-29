@@ -18,7 +18,7 @@ function mdCrest(c){return c&&typeof crestSVG==='function'?crestSVG(c,40):'';}
 function mdBoard(M){
  var c=M.clock||0,sc=scoreAt(M,c),T=mdTeams(M),me=mySide(M),os=me==='h'?'a':'h',dn={h:0,a:0};
  (M.cards||[]).forEach(function(x){if(x.t!=='r'||x.pend||x.void||x.min>c)return;dn[x.me||x.side===0?me:os]++;});
- var red=function(s){return dn[s]?' <span class="tarjeta-ico tj-roja" aria-label="Con uno menos"></span>'.repeat(dn[s]):'';};
+ var red=function(s){return dn[s]?' <span class="tarjeta-ico tj-roja" role="img" aria-label="Con uno menos"></span>'.repeat(dn[s]):'';};
  return '<div class="mdscore"><div class="tm'+(me==='h'?' mine':'')+'">'+mdCrest(T.h)+'<span>'+esc(M.hn)+red('h')+'</span></div>'+
   '<div><b class="sc num">'+sc[0]+' - '+sc[1]+'</b><div class="mdclock num" aria-label="Minuto '+c+'">'+(c>=90?'Final':c+"'")+'</div></div>'+
   '<div class="tm'+(me==='a'?' mine':'')+'">'+mdCrest(T.a)+'<span>'+esc(M.an)+red('a')+'</span></div></div>'+
@@ -62,7 +62,7 @@ function mdHTML(){
   '<div class="mdctl mults"><span class="small mut">Velocidad:</span> '+[1,2,4].map(function(n){return chip(v===n,'livespeed',null,'x'+n,n);}).join('')+
   (atDec?'':' <button class="chip" data-a="livejump">Saltar a la siguiente parada</button>')+' '+chip(s3dOn(),'s3d',null,'Escenas 3D',s3dOn()?0:1)+'</div>'+
   '<div class="mdgrid"><section class="mdplay" id="mdplay">'+(atDec?decisionCard(true):mdWait(M))+'</section>'+
-  '<section class="card mdfeedc"><h3>Lo que pasa en el partido</h3><div class="mdfeed" id="mdfeed">'+mdFeed(M)+'</div></section></div></div>';
+  '<section class="card mdfeedc"><h3>Lo que pasa en el partido</h3><div class="mdfeed" id="mdfeed" tabindex="0" aria-label="Crónica del partido">'+mdFeed(M)+'</div></section></div></div>';
  return h;
 }
 /* repintado de cada minuto: solo marcador, crónica y caja de espera (no se mueve nada más) */

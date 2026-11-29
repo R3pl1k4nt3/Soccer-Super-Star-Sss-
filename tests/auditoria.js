@@ -110,10 +110,11 @@ function revisar(){
  add('Texto acortado con «…»','baja',elip);
  /* 7. barras fijas que se comen la pantalla */
  var fijos=[].slice.call(document.body.querySelectorAll('*')).filter(function(el){var p=getComputedStyle(el).position;return (p==='fixed'||p==='sticky')&&!el.closest('.modal,.busy,#toasts')&&visRect(el)&&!el.classList.contains('md');});
- var tramos=fijos.map(function(el){var r=el.getBoundingClientRect();return [Math.max(0,r.top),Math.min(vh,r.bottom)];}).filter(function(t){return t[1]>t[0];}).sort(function(a,b){return a[0]-b[0];});
- var tot=0,fin=-1;tramos.forEach(function(t){var s=Math.max(t[0],fin);if(t[1]>s){tot+=t[1]-s;fin=t[1];}});
- var cub=Math.round(tot/vh*100);
- if(cub>30)add('Las barras fijas tapan mucha pantalla','media',[cub+'% del alto de la pantalla: '+fijos.slice(0,4).map(desc).join(', ')]);
+ /* se cuenta la superficie que ocupan (una columna lateral fija no tapa el contenido de al lado como una barra) */
+ fijos=fijos.filter(function(el){return !fijos.some(function(o){return o!==el&&o.contains(el);});});
+ var area=0;fijos.forEach(function(el){var r=el.getBoundingClientRect(),w=Math.min(vw,r.right)-Math.max(0,r.left),h=Math.min(vh,r.bottom)-Math.max(0,r.top);if(w>0&&h>0)area+=w*h;});
+ var cub=Math.min(100,Math.round(area/(vw*vh)*100));
+ if(cub>30)add('Las barras fijas tapan mucha pantalla','media',[cub+'% de la pantalla: '+fijos.slice(0,4).map(desc).join(', ')]);
  /* 8. campos que hacen zoom al tocarlos en iPhone (letra menor de 16 px) */
  var zoom=[];[].slice.call(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea')).forEach(function(el){if(!visRect(el))return;var fs=parseFloat(getComputedStyle(el).fontSize);if(fs<16)zoom.push(desc(el)+' ('+fs+' px)');});
  add('Campo de texto que hace zoom al tocarlo en iPhone (letra menor de 16 px)','media',zoom);

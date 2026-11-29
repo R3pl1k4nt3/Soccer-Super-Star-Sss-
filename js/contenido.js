@@ -109,7 +109,7 @@ function rivalCard(){
  var R=rivalP();if(!R)return '';var W=S.rivW||{me:0,him:0},L=stOf(R,'L'),b=(S.bdo||[]).slice(-1)[0],hisB=b?b.top.findIndex(function(x){return x.n===R.n;})+1:0;
  var row=function(lbl,a,bb,fmtf){var f=fmtf||function(x){return x;};return '<tr><td>'+lbl+'</td><td class="num '+(a>bb?'good':'')+'">'+f(a)+'</td><td class="num '+(bb>a?'bad':'')+'">'+f(bb)+'</td></tr>';};
  return '<div class="card"><h3>Tu gran rival</h3><p class="small mut" style="margin-top:0"><b>'+esc(R.n)+'</b> · '+POS[R.p]+' · '+R.a+' años · '+esc(S.clubs[R.c].n)+'. Temporadas ganadas: <b class="num">'+W.me+' – '+W.him+'</b>.</p>'+
-  '<div class="tw"><table><tr><th></th><th>Tú</th><th>'+esc(R.n.split(' ').slice(-1)[0])+'</th></tr>'+row('Valoración',Math.round(overall()),R.o)+row('Valor',mv(S.pl[S.me]),mv(R),fmv)+row('Goles (liga)',S.ss.g,L[1])+row('Asistencias (liga)',S.ss.a,L[2])+
+  '<div class="tw" tabindex="0"><table><tr><th></th><th>Tú</th><th>'+esc(R.n.split(' ').slice(-1)[0])+'</th></tr>'+row('Valoración',Math.round(overall()),R.o)+row('Valor',mv(S.pl[S.me]),mv(R),fmv)+row('Goles (liga)',S.ss.g,L[1])+row('Asistencias (liga)',S.ss.a,L[2])+
   (b?row('Balón de Oro T'+b.s,b.me?31-b.me:0,hisB?31-hisB:0,function(x){return x?(31-x)+'º':'—';}):'')+'</table></div></div>';
 }
 

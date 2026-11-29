@@ -64,7 +64,7 @@ function render(){
  if(typeof mdActive==='function'&&mdActive()){
   /* pantalla única del partido: se conserva el desplazamiento salvo cuando llega una jugada nueva */
   var mdo=$('#md'),msc=mdo?mdo.scrollTop:0,dn=S.match&&nextDec(S.match),key=S.match?(dn&&(S.match.clock||0)>=dn.min?'d'+dn.min:'w'):'post';
-  app.innerHTML='<div id="md" class="md">'+mdHTML()+'</div>'+modalHTML()+popHTML()+(UI.pen&&S.match?penAimHTML():'')+busyH+toastsHTML();
+  app.innerHTML='<main id="md" class="md">'+mdHTML()+'</main>'+modalHTML()+popHTML()+(UI.pen&&S.match?penAimHTML():'')+busyH+toastsHTML();
   var md2=$('#md');if(md2)md2.scrollTop=UI.mdKey===key||key==='w'?msc:0;UI.mdKey=key;UI.lastTab='';
  }else{
  var v=(VIEWS[S.tab]||viewHome)();

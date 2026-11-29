@@ -40,7 +40,7 @@ function leagueTxt(){var a=ageGrowth(S.age),l=leagueF(),p=potGrowth(),g=a*l*p,ov
 function lgRatesCard(){
  var me=S.pl[S.me],c=S.clubs[me.c];if(!c||c.guest)return '';
  var lgs=S.lgs.filter(function(l){return l.co===c.co;}).sort(function(a,b){return a.t-b.t;}),ov=overall(),a=ageGrowth(S.age),p=potGrowth();
- var h='<div class="card"><h3>Dónde mejorarías más</h3><p class="small mut" style="margin-top:0">Ritmo de mejora en cada división de '+esc(country(c.co).n)+' con tu edad ('+S.age+') y tu valoración ('+ds(ov)+'). En las bajas juegas más y marcas más, pero te estancas antes.</p><div class="tw"><table><tr><th>División</th><th>Nivel</th><th>Techo</th><th>Ritmo</th></tr>';
+ var h='<div class="card"><h3>Dónde mejorarías más</h3><p class="small mut" style="margin-top:0">Ritmo de mejora en cada división de '+esc(country(c.co).n)+' con tu edad ('+S.age+') y tu valoración ('+ds(ov)+'). En las bajas juegas más y marcas más, pero te estancas antes.</p><div class="tw" tabindex="0"><table><tr><th>División</th><th>Nivel</th><th>Techo</th><th>Ritmo</th></tr>';
  lgs.forEach(function(l){var s=0;l.clubs.forEach(function(id){s+=S.clubs[id].str;});var L=s/l.clubs.length,g=a*p*leagueFor(L,S.age,ov),mine=l.id===c.co+c.t;
   h+='<tr class="'+(mine?'mine':'')+'"><td>'+esc(l.n)+(mine?' (tú)':'')+'</td><td class="num">'+Math.round(L)+'</td><td class="num">'+ceilOf(L)+'</td><td class="num '+rateCls(g)+'">'+pcnt(g)+'</td></tr>';});
  return h+'</table></div></div>';

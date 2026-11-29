@@ -87,7 +87,7 @@ function viewHome(){
  h+='<button class="lnk small" data-a="go" data-id="career" data-k="hist" style="margin-top:8px">Ver todas en Trayectoria</button></div>';
  /* liga */
  var top=tb.slice(0,5);if(pos>5)top.push(c);
- h+='<div class="card"><h3>'+esc(lg.n)+'</h3><div class="tw"><table><tr><th>#</th><th>Club</th><th>PJ</th><th>Pts</th></tr>'+top.map(function(x){var i=tb.indexOf(x)+1;return '<tr class="'+(x===c?'mine':'')+'"><td class="num">'+i+'</td><td>'+clubLink(x)+'</td><td class="num">'+x.pj+'</td><td class="num">'+x.pts+'</td></tr>';}).join('')+'</table></div>'+
+ h+='<div class="card"><h3>'+esc(lg.n)+'</h3><div class="tw" tabindex="0"><table><tr><th>#</th><th>Club</th><th>PJ</th><th>Pts</th></tr>'+top.map(function(x){var i=tb.indexOf(x)+1;return '<tr class="'+(x===c?'mine':'')+'"><td class="num">'+i+'</td><td>'+clubLink(x)+'</td><td class="num">'+x.pj+'</td><td class="num">'+x.pts+'</td></tr>';}).join('')+'</table></div>'+
   '<button class="lnk small" data-a="go" data-id="career" data-k="comp" style="margin-top:8px">Ver clasificación completa</button></div>';
  return h;
 }

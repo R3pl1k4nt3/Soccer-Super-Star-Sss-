@@ -7,7 +7,9 @@
      npx playwright install --with-deps chromium webkit
      node tests/auditoria-movil.js [partidos]
    Variables opcionales: AUD_SOLO=pixel-7,iphone-se (solo esos móviles), AUD_SIN_LIGHTHOUSE=1. */
-const fs=require('fs'),path=require('path'),http=require('http'),{execFileSync}=require('child_process');
+const fs=require("fs"),path=require("path"),http=require("http"),{execFile}=require("child_process");
+/* Lighthouse se lanza sin bloquear Node: el servidor de la página corre en este mismo proceso */
+const correr=(cmd,args,o)=>new Promise((ok,ko)=>{const p=execFile(cmd,args,o,(e)=>e?ko(e):ok());p.stdout&&p.stdout.pipe(process.stdout);p.stderr&&p.stderr.pipe(process.stderr);});
 const root=path.join(__dirname,'..'),out=path.join(root,'informe'),PORT=8137,URL0=`http://127.0.0.1:${PORT}/index.html`;
 const pw=require('playwright');
 const MOVILES=[
@@ -38,7 +40,7 @@ async function auditar(m,partidos){
  const page=await ctx.newPage(),dir=path.join(out,'capturas',m.id),fallos=[];let n=0;
  fs.mkdirSync(dir,{recursive:true});
  page.on('pageerror',e=>fallos.push(String(e&&e.message||e)));
- page.on('requestfailed',r=>{if(!/fonts\.(googleapis|gstatic)/.test(r.url()))fallos.push('No carga '+r.url().replace(/^https?:\/\/[^/]+/,'')+' ('+(r.failure()&&r.failure().errorText)+')');});
+ page.on('requestfailed',r=>{if(!/fonts\.(googleapis|gstatic)|escudos-reales\.js|datos-reales\.js/.test(r.url()))fallos.push('No carga '+r.url().replace(/^https?:\/\/[^/]+/,'')+' ('+(r.failure()&&r.failure().errorText)+')');});
  await page.exposeFunction('__audShot',async nombre=>{const f=String(++n).padStart(2,'0')+'-'+slug(nombre)+'.jpg';await page.screenshot({path:path.join(dir,f),type:'jpeg',quality:55});return 'capturas/'+m.id+'/'+f;});
  const t0=Date.now();await page.goto(URL0,{waitUntil:'load'});
  const carga=await page.evaluate(()=>{const nv=performance.getEntriesByType('navigation')[0]||{},fcp=performance.getEntriesByName('first-contentful-paint')[0];
@@ -50,14 +52,15 @@ async function auditar(m,partidos){
  r.movil={id:m.id,nombre:m.nombre,motor:m.motor==='webkit'?'WebKit (Safari)':'Chromium (Chrome)',lang:m.lang||'es'};r.carga=carga;r.fallosPagina=fallos;r.segundos=Math.round((Date.now()-t0)/1000);
  await br.close();return r;
 }
-function lighthouse(){
+async function lighthouse(){
  const res={};
  for(const [k,ff] of [['movil','mobile'],['escritorio','desktop']]){
   const base=path.join(out,'lighthouse-'+k);
   try{
    const args=['lighthouse',URL0,'--output=json','--output=html','--output-path='+base,'--quiet','--only-categories=performance,accessibility,best-practices,seo',
-    '--chrome-flags=--headless=new --no-sandbox --disable-gpu'].concat(ff==='desktop'?['--preset=desktop']:['--form-factor=mobile']);
-   execFileSync(process.platform==='win32'?'npx.cmd':'npx',args,{stdio:'inherit',env:{...process.env,CHROME_PATH:pw.chromium.executablePath()},timeout:240000});
+    '--max-wait-for-load=30000','--chrome-flags=--headless=new --no-sandbox --disable-gpu'].concat(ff==='desktop'?['--preset=desktop']:['--form-factor=mobile']);
+   const chrome=["/usr/bin/google-chrome","/usr/bin/google-chrome-stable"].find(f=>fs.existsSync(f))||pw.chromium.executablePath();
+   await correr(process.platform==="win32"?"npx.cmd":"npx",args,{env:{...process.env,CHROME_PATH:chrome},timeout:300000,maxBuffer:64*1024*1024});
    const j=JSON.parse(fs.readFileSync(base+'.report.json','utf8'));
    res[k]={cat:Object.fromEntries(Object.entries(j.categories).map(([id,c])=>[id,Math.round((c.score||0)*100)])),
     met:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','interactive'].map(id=>[id,j.audits[id]?j.audits[id].displayValue:''])),
@@ -78,7 +81,7 @@ function lighthouse(){
   catch(e){console.log('   FALLO: '+(e.stack||e));res.push({movil:{id:m.id,nombre:m.nombre,motor:m.motor},fallo:String(e.stack||e),screens:[],errores:[],saltos:[],notas:[]});}
   fs.writeFileSync(path.join(out,'resultados.json'),JSON.stringify(res,null,1));
  }
- const lh=process.env.AUD_SIN_LIGHTHOUSE?{}:lighthouse();
+ const lh=process.env.AUD_SIN_LIGHTHOUSE?{}:await lighthouse();
  srv.close();
  const datos={fecha:new Date().toISOString(),commit:process.env.GITHUB_SHA||'',partidos,moviles:res,lighthouse:lh};
  fs.writeFileSync(path.join(out,'resultados.json'),JSON.stringify(datos,null,1));

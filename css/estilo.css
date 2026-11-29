@@ -512,3 +512,25 @@ tr:hover td{background:rgba(148,163,184,.07)}
  .mdwait{min-height:0}
 }
 .mdpost{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}@media (max-width:860px){.mdpost{grid-template-columns:1fr}}
+
+/* ---------- mejoras de la auditoría móvil (noviembre 2026) ---------- */
+/* nombres de equipo en tablas: zona táctil más alta */
+.clublnk{min-height:32px;padding:4px 0}
+/* letra mínima de 12 px en la barra de abajo, contadores y etiquetas */
+#nav button{font-size:12px}
+.dot.n,.navdot.n{font-size:12px}
+.kchip{font-size:11.5px;letter-spacing:.02em}
+/* marcas de oro/plata más legibles */
+.tpip{opacity:.85}
+@media (pointer:coarse){
+ /* iPhone amplía la pantalla al tocar campos con letra menor de 16 px */
+ input,select,textarea{font-size:16px}
+ /* chips más fáciles de tocar */
+ .chip{min-height:40px}
+}
+/* en horizontal (poco alto) el retrato del editor de aspecto no se queda fijo */
+@media (max-height:540px){.lookfig{position:static}}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1023px){#nav button{font-size:11.5px}}
+/* enlaces-botón («Ver clasificación completa»…) y marcas de nivel: más fáciles de tocar y leer */
+button.lnk{min-height:32px}
+.tpip{font-size:12px}
