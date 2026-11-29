@@ -39,7 +39,7 @@ async function auditar(m,partidos){
  fs.mkdirSync(dir,{recursive:true});
  page.on('pageerror',e=>fallos.push(String(e&&e.message||e)));
  page.on('requestfailed',r=>{if(!/fonts\.(googleapis|gstatic)/.test(r.url()))fallos.push('No carga '+r.url().replace(/^https?:\/\/[^/]+/,'')+' ('+(r.failure()&&r.failure().errorText)+')');});
- await page.exposeFunction('__audShot',async nombre=>{const f=String(++n).padStart(2,'0')+'-'+slug(nombre)+'.png';await page.screenshot({path:path.join(dir,f)});return 'capturas/'+m.id+'/'+f;});
+ await page.exposeFunction('__audShot',async nombre=>{const f=String(++n).padStart(2,'0')+'-'+slug(nombre)+'.jpg';await page.screenshot({path:path.join(dir,f),type:'jpeg',quality:55});return 'capturas/'+m.id+'/'+f;});
  const t0=Date.now();await page.goto(URL0,{waitUntil:'load'});
  const carga=await page.evaluate(()=>{const nv=performance.getEntriesByType('navigation')[0]||{},fcp=performance.getEntriesByName('first-contentful-paint')[0];
   return {dom:Math.round(nv.domContentLoadedEventEnd||0),load:Math.round(nv.loadEventEnd||0),fcp:fcp?Math.round(fcp.startTime):null,bytes:performance.getEntriesByType('resource').reduce((a,r)=>a+(r.transferSize||r.encodedBodySize||0),0)};});

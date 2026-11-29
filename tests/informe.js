@@ -56,7 +56,7 @@ function mejoras(datos,g){
 function escribir(datos,dir){
  const g=agrupar(datos),mj=mejoras(datos,g),M=datos.moviles,lh=datos.lighthouse||{};
  const cuenta=(m,gr)=>(m.screens||[]).reduce((a,s)=>a+(s.problemas||[]).filter(p=>p.grav===gr).length,0);
- let h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe de usabilidad móvil · Estrella del Balón</title><style>
+ let h=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Informe de usabilidad móvil · Estrella del Balón</title><style>
 body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0d1320;color:#e6ebf5}main{max-width:1100px;margin:auto;padding:16px}h1{font-size:24px}h2{margin-top:32px;border-bottom:1px solid #2a3550;padding-bottom:4px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{border:1px solid #2a3550;padding:5px 7px;text-align:left;vertical-align:top}th{background:#172038}
 .alta{color:#ff7a7a;font-weight:600}.media{color:#ffc857}.baja{color:#9fb3d1}.ok{color:#6fdc8c}.mut{color:#8d9ab3;font-size:13px}.box{background:#141c2e;border:1px solid #2a3550;border-radius:10px;padding:12px;margin:10px 0}
@@ -105,7 +105,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}code{background:#1d2
  h+='</main></body></html>';
  fs.writeFileSync(path.join(dir,'index.html'),h);
  /* resumen corto para GitHub */
- let md=`## Informe de usabilidad en móvil\n\n${M.length} móviles · ${datos.partidos} partidos en directo por móvil. Descarga el informe completo con capturas en **Artifacts → informe-movil** (abre \`index.html\`).\n\n`;
+ let md=`## Informe de usabilidad en móvil\n\n${M.length} móviles · ${datos.partidos} partidos en directo por móvil. Informe completo con capturas: https://r3pl1k4nt3.github.io/Soccer-Super-Star-Sss-/auditoria/ (también en **Artifacts → informe-movil**).\n\n`;
  if(lh.movil&&lh.movil.cat)md+=`**Lighthouse móvil:** rendimiento ${lh.movil.cat.performance} · accesibilidad ${lh.movil.cat.accessibility} · buenas prácticas ${lh.movil.cat['best-practices']} · SEO ${lh.movil.cat.seo}\n\n`;
  md+='| Móvil | Pantallas | Alta / media / baja | Errores | Saltos | Pintado p95 |\n|---|---|---|---|---|---|\n';
  M.forEach(m=>{md+=`| ${m.movil.nombre} | ${(m.screens||[]).length} | ${cuenta(m,'alta')} / ${cuenta(m,'media')} / ${cuenta(m,'baja')} | ${(m.errores||[]).length+(m.fallosPagina||[]).length} | ${(m.saltos||[]).length} | ${ms((m.pintado||{}).p95)} |\n`;});
