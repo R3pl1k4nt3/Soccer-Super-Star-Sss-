@@ -26,7 +26,7 @@ function carrera(G,pos,tp,ts,nat,co,years,opts){
      Object.keys(S.biz||{}).forEach(function(id){if(Math.random()<0.3)G.bizUp(id);if(Math.random()<0.1)G.bizMg(id);if(Math.random()<0.03)G.bizSell(id);});}
     if(g%17===0&&S.acts>0){var ac=ACTS.filter(function(a){return G.doActCheck(a).ok;});if(ac.length)G.doAct(pick(ac).id);}
     if(g===30&&Math.random()<0.3)G.transferReq();
-    if(S.press){G.pressAnswer(Math.floor(Math.random()*3));continue;}
+    if(S.press){var pq=0;while(S.press&&pq++<8)G.pressAnswer(Math.floor(Math.random()*3));continue;}
     G.playN(1);
     var q=0;while(S.match&&nextDec(S.match)&&q++<8)G.choose(Math.floor(Math.random()*3));if(S.match)G.liveEnd();if(G.UI)G.UI.pop=null;
     if(S.sofs.length)G.signSponsor(0);

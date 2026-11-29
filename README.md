@@ -56,7 +56,7 @@ Al abrir el juego aparece el **menú de partidas**: tres huecos para tener varia
 - **Duelos:** cada decisión es contra un jugador concreto del rival («Te enfrentas a K. Duarte, central, 74»). Ves su ficha en ese momento (aceleración, velocidad, fuerza, robo de balón, marcaje…), con su forma del día y el cansancio según el minuto, y qué habilidades suyas cuentan en cada opción frente a las tuyas. Las jugadas en los últimos minutos con el marcador ajustado, y las de partidos grandes, son **decisivas**: pesan el doble.
 - **Estadísticas y premios:** goleadores, asistentes y notas por competición; equipo del mes y del año por liga; equipo ideal de cada torneo; equipo mundial del año; mejor jugador y mejor joven de cada liga; Bota de Oro; Balón de Oro con su ranking en directo.
 - **Selección:** convocatorias según tu nivel frente a los mejores de tu nacionalidad en tu puesto, tu nota media y la prensa. Partidos en los parones y torneos de verano.
-- **Ruedas de prensa:** tras partidos importantes o actuaciones destacadas. Tus respuestas cambian la relación con prensa, afición, entrenador, vestuario y directiva, tu moral y tus seguidores.
+- **Ruedas de prensa:** después de cada partido en el que estás convocado, en la misma pantalla del partido. Más de 60 preguntas según lo que haya pasado (resultado, goles, expulsión, racha, clasificación, tu rival, contrato, rumores, pareja, patrocinadores, redes, selección, edad, capitanía). Normalmente 3 preguntas, 4 en partidos grandes y 5 en finales (2 si no juegas). Cada respuesta tiene un tono (humilde, chulo, crítico con el míster, leal al club…) y lo que provoca depende del momento: la misma frase sienta distinto tras ganar o perder, con el equipo arriba o abajo, con la relación con prensa, míster, vestuario, afición o directiva ya rota o muy buena, o con el contrato acabando. Antes de responder ves qué provocará y por qué. Las respuestas más polémicas pueden acabar en titulares.
 - **Representante:** cinco niveles. Cobra comisión, pero trae más ofertas y de más países, mejora salarios y atrae marcas antes.
 - **Community manager:** hace crecer tus seguidores y tus ingresos en redes; los baratos pueden meterte en polémicas.
 - **Material:** botas, guantes y ropa de marcas ficticias en cuatro gamas. Suben habilidades concretas y se desgastan con los partidos.
@@ -152,6 +152,7 @@ Al abrir el juego aparece el **menú de partidas**: tres huecos para tener varia
 | `js/objetos.js` | Protecciones (espinilleras, tobilleras, medias, plantillas, GPS) y servicios nuevos |
 | `js/inicio.js` | Pestaña Inicio, bandeja y secciones agrupadas |
 | `js/directo.js` | Pantalla única del partido (marcador fijo, jugada, crónica, salir y volver), resumen final y rueda de prensa |
+| `js/prensa.js` | Ruedas de prensa: banco de preguntas, contexto del momento y efectos de cada respuesta según el tono |
 | `js/lang-en.js` | Versión en inglés: traduce lo que se ve en pantalla con un diccionario de frases y palabras; selector de idioma en el menú y en Carrera |
 | `tools/extraer-textos.ps1` | Saca los textos en español de los scripts para revisar qué falta traducir |
 | `js/progresion.js` | Potencial, curva de edad, forma, valor mensual, momentos y gráfico |

@@ -10,12 +10,19 @@ function chip(on,a,id,txt,n){return '<button class="chip '+(on?'on':'')+'" aria-
 
 /* ---------- Partido ---------- */
 function pressCard(){
- var P=S.press,q=PRESS[P.qs[P.i]];
- var h='<div class="card" style="border-color:var(--gold)"><h3>Rueda de prensa · '+esc(P.ctx||'')+'</h3><p style="margin:0 0 10px">«'+q.q+'»</p>';
- h+='<div class="small mut" style="margin:-4px 0 8px">Pregunta '+(P.i+1)+' de '+P.qs.length+'</div>'+P.ans.map(function(x){return '<div class="small mut" style="margin-bottom:6px">«'+esc(x.q)+'» → <b>'+esc(x.a)+'</b></div>';}).join('');
- q.a.forEach(function(a,i){var fx=Object.keys(a.fx).filter(function(k){return k!=='pair'||(S.fam&&S.fam.p);}).map(function(k){return pressFxTxt(k,a.fx[k]);}).join(' · ');
-  h+='<button class="opt" data-a="press" data-i="'+i+'">'+a.n+'<div class="small mut">'+fx+'</div></button>';});
- return h+'<button class="chip" data-a="pressskip">No hablar con la prensa (−2 prensa)</button></div>';
+ var P=pressCur(),q=PRESS[P.qs[P.i]];if(!q){S.press=null;return '';}var c=P.c;
+ /* el momento: lo que hace que cada respuesta sienta de una forma u otra */
+ var mom=[c.res==='w'?'Victoria':c.res==='l'?'Derrota':'Empate'];if(c.final)mom.push('final');else if(c.big)mom.push('partido grande');
+ if(c.lead)mom.push('líderes');else if(c.top)mom.push('arriba en la tabla');else if(c.bottom)mom.push('abajo en la tabla');
+ if(c.streak>=3)mom.push(c.streak+' victorias seguidas');if(c.streak<=-3)mom.push((-c.streak)+' derrotas seguidas');
+ [['coach','míster'],['team','vestuario'],['press','prensa'],['fans','afición'],['board','directiva']].forEach(function(x){var v=c.rel[x[0]];if(v<30)mom.push('mala relación con '+(x[0]==='fans'?'la ':x[0]==='team'?'el ':x[0]==='coach'?'el ':'la ')+x[1]);});
+ if(c.ctrY<=1&&!c.nat)mom.push('contrato acabando');
+ var h='<div class="card" style="border-color:var(--gold)"><h3>Rueda de prensa · '+esc(P.ctx||'')+'</h3><div class="small mut" style="margin:-4px 0 8px">Pregunta '+(P.i+1)+' de '+P.qs.length+' · '+esc(mom.join(' · '))+'</div>';
+ h+=P.ans.map(function(x){return '<div class="small mut" style="margin-bottom:6px">«'+esc(x.q)+'» → <b>'+esc(x.a)+'</b></div>';}).join('');
+ h+='<p style="margin:0 0 10px">«'+q.q+'»</p>';
+ q.a.forEach(function(a,i){var E=pressEff(q,a,c,P.r||{}),fx=pressFxList(E.fx)||'Sin efecto';
+  h+='<button class="opt" data-a="press" data-i="'+i+'">'+a.n+'<div class="small mut">'+fx+'</div>'+(E.why.length?'<div class="small" style="color:var(--gold);font-weight:400">'+E.why.map(pressWhy).join(' · ')+'</div>':'')+'</button>';});
+ return h+'<button class="chip" data-a="pressskip">No hablar con la prensa ('+(c.big?'−4':'−2')+' prensa)</button></div>';
 }
 function decisionCard(md){
  var M=S.match,d=nextDec(M),sc=scoreAt(M,d.min),main=S.pl[d.main];

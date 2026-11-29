@@ -83,7 +83,7 @@ function mdPostHTML(){
 function pressDoneHTML(){
  var P=S.pressLast;
  if(!P)return '<div class="card"><h3>Rueda de prensa</h3><p class="small mut" style="margin-top:0">Hoy no hay rueda de prensa.</p></div>';
- return '<div class="card"><h3>Rueda de prensa · '+esc(P.ctx||'')+'</h3>'+P.ans.map(function(x){return '<div class="ev" style="display:block"><div class="small mut">«'+esc(x.q)+'»</div><b>'+esc(x.a)+'</b>'+(x.fx?'<div class="small mut">'+esc(x.fx)+'</div>':'')+'</div>';}).join('')+'</div>';
+ return '<div class="card"><h3>Rueda de prensa · '+esc(P.ctx||'')+'</h3>'+P.ans.map(function(x){return '<div class="ev" style="display:block"><div class="small mut">«'+esc(x.q)+'»</div><b>'+esc(x.a)+'</b>'+(x.fx?'<div class="small mut">'+esc(x.fx)+'</div>':'')+(x.why?'<div class="small" style="color:var(--gold)">'+esc(x.why)+'</div>':'')+'</div>';}).join('')+'</div>';
 }
 function mdFinish(){
  mdFS(false);
