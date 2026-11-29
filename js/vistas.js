@@ -12,13 +12,14 @@ function chip(on,a,id,txt,n){return '<button class="chip '+(on?'on':'')+'" aria-
 function pressCard(){
  var P=S.press,q=PRESS[P.qs[P.i]];
  var h='<div class="card" style="border-color:var(--gold)"><h3>Rueda de prensa · '+esc(P.ctx||'')+'</h3><p style="margin:0 0 10px">«'+q.q+'»</p>';
- q.a.forEach(function(a,i){var fx=Object.keys(a.fx).map(function(k){var v=a.fx[k];if(k==='fol')return 'Seguidores +'+Math.round(v*100)+'%';if(k==='moral')return 'Moral '+(v>0?'+':'')+v*2;if(k==='rumor')return 'Atrae ofertas';return REL_INFO[k][0]+' '+(v>0?'+':'')+v;}).join(' · ');
+ h+='<div class="small mut" style="margin:-4px 0 8px">Pregunta '+(P.i+1)+' de '+P.qs.length+'</div>'+P.ans.map(function(x){return '<div class="small mut" style="margin-bottom:6px">«'+esc(x.q)+'» → <b>'+esc(x.a)+'</b></div>';}).join('');
+ q.a.forEach(function(a,i){var fx=Object.keys(a.fx).filter(function(k){return k!=='pair'||(S.fam&&S.fam.p);}).map(function(k){return pressFxTxt(k,a.fx[k]);}).join(' · ');
   h+='<button class="opt" data-a="press" data-i="'+i+'">'+a.n+'<div class="small mut">'+fx+'</div></button>';});
- return h+'<button class="chip" data-a="pressskip">No hablar con la prensa (−2 prensa)</button> <span class="small mut">Pregunta '+(P.i+1)+' de '+P.qs.length+'</span></div>';
+ return h+'<button class="chip" data-a="pressskip">No hablar con la prensa (−2 prensa)</button></div>';
 }
-function decisionCard(){
+function decisionCard(md){
  var M=S.match,d=nextDec(M),sc=scoreAt(M,d.min),main=S.pl[d.main];
- var h='<div class="card wide hl"><div class="rowb"><h3 style="margin:0">Minuto '+d.min+"'"+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'')+'</h3><b class="num">'+esc(M.hn)+' '+sc[0]+' - '+sc[1]+' '+esc(M.an)+'</b></div>';
+ var h='<div class="card wide hl"><div class="rowb"><h3 style="margin:0">Minuto '+d.min+"'"+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'')+'</h3>'+(md?'':'<b class="num">'+esc(M.hn)+' '+sc[0]+' - '+sc[1]+' '+esc(M.an)+'</b>')+'</div>';
  h+='<p style="margin:8px 0 4px">'+d.sit+'</p><div class="small" style="margin-bottom:10px">Te enfrentas a <b class="star">'+esc(main.n)+'</b> <span class="mut">('+POS[main.p]+', '+main.a+' años, valoración '+main.o+')</span>'+(d.dec?'. Si sale bien o mal, pesa el doble en tu nota y en el resultado.':'')+'</div>';
  h+='<div class="duel"><div>'+pitchSVG(M,d)+momentumBar(M,d);
  d.opts.forEach(function(o,i){var pr=duelP(o),rk=['bajo','medio','alto'][o.rk],op=S.pl[o.op];
@@ -27,7 +28,7 @@ function decisionCard(){
   h+='<button class="opt" data-a="choose" data-i="'+i+'"><div class="rowb"><span>'+o.n+'</span><span class="num" style="color:'+(pr>0.6?'var(--good)':pr>0.4?'var(--gold)':'var(--bad)')+'">'+Math.round(pr*100)+'%</span></div>'+
    '<div class="small mut" style="font-family:var(--fb);font-weight:400">Riesgo '+rk+(o.shot?' · disparo':'')+' · Tú: '+mine+'<br>Contra '+esc(op.n)+' ('+op.p+'): '+his+'</div></button>';});
  h+='</div><div>'+oppCard(d)+'</div></div>';
- M.decs.filter(function(x){return x.done>=0;}).forEach(function(x){h+='<div class="ev"><b class="num">'+x.min+"'</b><span>"+x.opts[x.done].n+': <b class="'+(x.ok?'good':'bad')+'">'+esc(x.res)+'</b></span></div>';});
+ if(!md)M.decs.filter(function(x){return x.done>=0;}).forEach(function(x){h+='<div class="ev"><b class="num">'+x.min+"'</b><span>"+x.opts[x.done].n+': <b class="'+(x.ok?'good':'bad')+'">'+esc(x.res)+'</b></span></div>';});
  return h+'</div>';
 }
 /* ---------- partido en directo ---------- */
@@ -53,7 +54,7 @@ function liveCard(){
  var M=S.match,d=nextDec(M),atDec=d&&(M.clock||0)>=d.min,v=liveSpeed();
  return '<div class="card wide live"><div class="rowb"><h3 style="margin:0">'+esc(compName(M.desc.ck))+(M.desc.rn?' · '+esc(M.desc.rn):'')+'</h3>'+
   '<span class="mults">Velocidad: '+[1,2,4].map(function(n){return chip(v===n,'livespeed',null,'x'+n,n);}).join('')+
-  (atDec?'':' <button class="chip" data-a="livejump">Saltar a la siguiente parada</button>')+' <span class="small mut">Escenas 3D:</span> '+chip(s3dOn(),'s3d',null,'Sí',1)+chip(!s3dOn(),'s3d',null,'No',0)+'</span></div>'+
+  (atDec?'':' <button class="chip" data-a="livejump">Saltar a la siguiente parada</button>')+' '+chip(s3dOn(),'s3d',null,'Escenas 3D',s3dOn()?0:1)+'</span></div>'+
   '<div id="livein" aria-live="off">'+liveInner()+'</div></div>';
 }
 /* ficha del rival en ese momento: forma del día y cansancio según el minuto */

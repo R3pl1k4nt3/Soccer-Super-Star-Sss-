@@ -375,7 +375,7 @@ function liveEnd(quick){
  var M=S.match;if(!M)return 'end';
  if(quick)M.decs.forEach(function(d){if(d.done<0){markDec(M);autoDec(M,d);}});
  S.match=null;if(typeof UI!=='undefined')UI.pen=null;var rep=finishMatch(M);endSlot(rep);
- if(rep){pressAfter(rep,true);if(!quick&&typeof UI!=='undefined'){UI.pop={k:'match',rep:rep};if(typeof s3dMatch==='function')UI.pop.s3d=s3dMatch(rep);}}
+ if(rep){pressAfter(rep,true);if(!quick&&typeof UI!=='undefined'){S.mdPost=1;UI.mdOut=0;var s3=typeof s3dMatch==='function'?s3dMatch(rep):null;UI.pop=s3?{k:'s3donly',t:'Final del partido',s3d:s3}:null;}}
  save();if(!quick)render();return 'end';
 }
 function endSlot(rep){
@@ -418,12 +418,13 @@ function playN(n){
  if(typeof seasonGate==='function'&&!seasonGate()){if(typeof UI!=='undefined'){UI.pop={k:'gate'};render();}return;}
  /* la rueda de prensa no bloquea: si sigues jugando sin responder, se da por no atendida */
  if(S.press){S.press=null;rel('press',-1);logm('No atiendes a la prensa tras el último partido.');}
+ S.mdPost=0;
  batch={n:0,pts:0,money:0,medals:0};
  var c=0,guard=0;
  while(c<n&&!S.summary&&!S.retired&&guard++<200){var r=playSlot(n===1);if(!r)break;if(r.paused)break;if(!r.none){c++;if(n===1)pressAfter(r,true);else pressAfter(r,false);}if(S.press)break;}
  var b=batch;batch=null;
- if(n===1&&b&&b.n===1&&S.last&&!S.match&&typeof UI!=='undefined'){UI.pop={k:'match',rep:S.last};if(typeof s3dMatch==='function')UI.pop.s3d=s3dMatch(S.last);}
- if(S.match)S.tab='match';
+ if(n===1&&b&&b.n===1&&S.last&&!S.match&&typeof UI!=='undefined'){S.mdPost=1;UI.mdOut=0;var s3b=typeof s3dMatch==='function'?s3dMatch(S.last):null;UI.pop=s3b?{k:'s3donly',t:'Final del partido',s3d:s3b}:null;}
+ if(S.match){S.tab='match';if(typeof UI!=='undefined')UI.mdOut=0;}
  save();render();
  if(b&&b.n>1)toast(b.n+' partidos: +'+b.pts+' puntos, '+fmt(b.money)+', '+b.medals+' medallas');
 }

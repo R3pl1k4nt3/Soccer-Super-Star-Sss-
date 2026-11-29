@@ -184,21 +184,90 @@ var PRESS=[
   {n:'Ser titular indiscutible',fx:{coach:1,moral:2}},
   {n:'Ir partido a partido',fx:{coach:2}}]}
 ];
+/* más preguntas: vestuario, entrenador, directiva, afición, pareja y patrocinadores */
+PRESS.push(
+ {w:function(r){return r.mins>0;},q:'¿Cómo ves al vestuario en este momento?',a:[
+  {n:'Somos una familia, vamos todos a una',fx:{team:4,press:1}},
+  {n:'Algunos tienen que dar más',fx:{team:-5,fans:2,moral:1}},
+  {n:'Eso se queda dentro',fx:{team:2,press:-1}}]},
+ {w:function(r){return true;},q:'¿Qué relación tienes con el entrenador?',a:[
+  {n:'Le debo mucho, confío en él',fx:{coach:5,press:1}},
+  {n:'Es profesional, sin más',fx:{coach:-1}},
+  {n:'Hay cosas que no comparto',fx:{coach:-6,press:3,fol:.01}}]},
+ {w:function(r){return !r.nat;},q:'¿La directiva está haciendo lo suficiente?',a:[
+  {n:'Tenemos el apoyo del club',fx:{board:5}},
+  {n:'Hacen falta fichajes para pelear arriba',fx:{board:-4,fans:3}},
+  {n:'No me corresponde opinar',fx:{board:1,press:-1}}]},
+ {w:function(r){return true;},q:'¿Qué le dices a la afición?',a:[
+  {n:'Que sigan empujando, los necesitamos',fx:{fans:5}},
+  {n:'Les pido paciencia',fx:{fans:1,board:1}},
+  {n:'Que confíen: vienen cosas grandes',fx:{fans:3,moral:2,press:1}}]},
+ {w:function(r){return r.lose&&r.mins>0;},q:'Se oyeron pitos al final. ¿Te afectan?',a:[
+  {n:'Entiendo a la gente, toca mejorar',fx:{fans:4,moral:-1}},
+  {n:'Los que pitan no ayudan',fx:{fans:-6,fol:.01,moral:1}},
+  {n:'Ni los escuché',fx:{press:-1}}]},
+ {w:function(r){return S.fam&&S.fam.p;},q:'Te vimos con tu pareja en la grada. ¿Cómo lleváis la vida de futbolista?',a:[
+  {n:'Es mi mayor apoyo, sin ella no estaría aquí',fx:{pair:6,press:2,moral:2}},
+  {n:'Mi vida privada es privada',fx:{pair:2,press:-2}},
+  {n:'Ahora mismo solo pienso en el fútbol',fx:{pair:-6,coach:2}}]},
+ {w:function(r){return S.fam&&S.fam.p&&(r.g>0||r.a>0);},q:'¿A quién va dedicado tu gol?',a:[
+  {n:'A mi pareja, que está siempre ahí',fx:{pair:5,fol:.01}},
+  {n:'Al equipo entero',fx:{team:3}},
+  {n:'A mí mismo, me lo he ganado',fx:{pair:-3,team:-2,moral:3,fol:.02}}]},
+ {w:function(r){return S.spons&&S.spons.length;},q:'Llevas unas botas nuevas. ¿Qué tal te van?',a:[
+  {n:'Increíbles, gracias a mi marca',fx:{spon:6,press:-1}},
+  {n:'Lo importante es el partido',fx:{spon:-2,press:1}},
+  {n:'Mejor pregúntaselo a la marca',fx:{spon:-4,fol:.01}}]},
+ {w:function(r){return S.spons&&S.spons.length&&r.lose;},q:'Hay quien dice que piensas más en tus anuncios que en jugar. ¿Qué respondes?',a:[
+  {n:'Mi prioridad es el club, siempre',fx:{fans:3,spon:-3}},
+  {n:'Puedo hacer las dos cosas',fx:{spon:3,fans:-3}},
+  {n:'No voy a entrar en eso',fx:{press:-2}}]},
+ {w:function(r){return r.win&&r.mins>0;},q:'¿Qué ha sido clave en la victoria?',a:[
+  {n:'El trabajo táctico del míster',fx:{coach:4,press:1}},
+  {n:'La afición nos ha llevado en volandas',fx:{fans:4}},
+  {n:'La calidad de mis compañeros',fx:{team:4}}]},
+ {w:function(r){return r.rc>0;},q:'¿Qué pasó en la jugada de tu expulsión?',a:[
+  {n:'Me equivoqué, pido perdón al equipo',fx:{team:4,coach:2,fans:2}},
+  {n:'El árbitro se ha precipitado',fx:{press:-3,fans:2,coach:-1}},
+  {n:'No voy a hablar del árbitro',fx:{press:1}}]},
+ {w:function(r){return r.g>=2;},q:'¡Qué partido! ¿Te ves entre los mejores?',a:[
+  {n:'Me queda mucho por aprender',fx:{press:3,team:2}},
+  {n:'Ya estoy entre los mejores',fx:{fol:.04,team:-3,moral:4}},
+  {n:'Lo dirán los títulos',fx:{press:1,moral:2,board:1}}]},
+ {w:function(r){return true;},q:'¿Cómo llevas la presión de las redes sociales?',a:[
+  {n:'Me ayuda a estar cerca de la gente',fx:{fol:.02,fans:2}},
+  {n:'Intento no leer nada',fx:{moral:2,fol:-.01}},
+  {n:'A veces cuesta, soy humano',fx:{press:3,fans:2,moral:-1}}]}
+);
+var PRESS_FX={fol:'Seguidores',moral:'Moral',rumor:'Atrae ofertas',pair:'Pareja',spon:'Patrocinadores'};
+function pressFxTxt(k,v){
+ if(k==='fol')return 'Seguidores '+(v>0?'+':'')+Math.round(v*100)+'%';
+ if(k==='moral')return 'Moral '+(v>0?'+':'')+v*2;
+ if(k==='rumor')return 'Atrae ofertas';
+ if(k==='pair')return 'Pareja '+(v>0?'+':'')+v;
+ if(k==='spon')return 'Patrocinadores '+(v>0?'+':'')+v;
+ return REL_INFO[k][0]+' '+(v>0?'+':'')+v;
+}
+/* tras un partido que juegas o en el que estás convocado: normalmente 3 preguntas (2 si no juegas) */
 function pressAfter(rep,interactive){
  if(!rep||!interactive||S.press)return;
- var big=rep.imp>=1.6||rep.g>=2||rep.r>=8.5||(rep.mins>0&&rep.r<5);
- if(!big&&Math.random()>0.22)return;
- var qs=[];PRESS.forEach(function(p,i){if(p.w(rep))qs.push(i);});
- var gen=qs.pop();qs=shuffle(qs).slice(0,big?2:1);if(!qs.length)qs=[gen];
- S.press={qs:qs,i:0,ctx:rep.comp,ans:[]};if(typeof s3dNow==='function'&&Math.random()<0.4)setTimeout(function(){s3dNow('prensa',{kit:s3dKit()});},1500);
+ if(rep.role==='lesionado'||rep.role==='sancionado'||rep.role==='fuera')return;
+ S.pressLast=null;
+ var n=rep.mins>0?3:2,spec=[],gen=[];
+ PRESS.forEach(function(p,i){if(!p.w(rep))return;(p.w.toString().indexOf('return true')>=0?gen:spec).push(i);});
+ var qs=shuffle(spec).slice(0,n);gen=shuffle(gen);while(qs.length<n&&gen.length)qs.push(gen.shift());
+ S.press={qs:qs,i:0,ctx:rep.comp,ans:[]};if(typeof s3dNow==='function'&&Math.random()<0.3)setTimeout(function(){s3dNow('prensa',{kit:s3dKit()});},1500);
 }
 function pressAnswer(ai){
- var P=S.press;if(!P)return;var q=PRESS[P.qs[P.i]],a=q.a[ai],fx=a.fx,parts=[];
+ var P=S.press;if(!P)return;var q=PRESS[P.qs[P.i]],a=q.a[ai];if(!a)return;var fx=a.fx,parts=[];
  Object.keys(fx).forEach(function(k){var v=fx[k];
-  if(k==='fol'){S.fol=Math.round(S.fol*(1+v));parts.push('seguidores +'+Math.round(v*100)+'%');}
-  else if(k==='moral'){moral(v*2);parts.push('moral '+(v>0?'+':'')+v*2);}
-  else if(k==='rumor'){S.rumor=1;parts.push('más interés de otros clubes');}
-  else{rel(k,v);parts.push(REL_INFO[k][0].toLowerCase()+' '+(v>0?'+':'')+v);}});
+  if(k==='fol')S.fol=Math.max(100,Math.round(S.fol*(1+v)));
+  else if(k==='moral')moral(v*2);
+  else if(k==='rumor')S.rumor=1;
+  else if(k==='pair'){if(!(S.fam&&S.fam.p))return;S.fam.mood=clamp((S.fam.mood==null?60:S.fam.mood)+v*2,0,100);moral(v>0?1:-1);}
+  else if(k==='spon'){(S.spons||[]).forEach(function(s){s.sat=clamp((s.sat==null?60:s.sat)+v*2,0,100);});}
+  else rel(k,v);
+  parts.push(pressFxTxt(k,v).toLowerCase());});
  P.ans.push({q:q.q,a:a.n,fx:parts.join(', ')});
  P.i++;
  if(P.i>=P.qs.length){logm('Rueda de prensa: «'+a.n+'».');S.pressLast=P;S.press=null;}

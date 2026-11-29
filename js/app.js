@@ -58,12 +58,21 @@ function render(){
  if(S.freePending&&!S.summary)freeStart();
  if(S.pre){app.innerHTML=preHTML()+(S.neg?negHTML():'')+toastsHTML();var stp=$('.setup');if(stp)stp.scrollTop=UI.preScroll||0;return;}
  normTab();
- if(!UI.pop&&S.popQ&&S.popQ.length&&!S.match&&!S.summary&&!S.neg&&!UI.busy&&!S.press)UI.pop=S.popQ.shift();
+ if(S.match&&S.tab==='match')UI.mdOut=0;
+ if(!UI.pop&&S.popQ&&S.popQ.length&&!S.match&&!S.mdPost&&!S.summary&&!S.neg&&!UI.busy&&!S.press)UI.pop=S.popQ.shift();
+ var busyH=(UI.busy?'<div class="busy" role="status"><div class="spin" aria-hidden="true"></div><b>'+UI.busy+'</b></div>':'');
+ if(typeof mdActive==='function'&&mdActive()){
+  /* pantalla única del partido: se conserva el desplazamiento salvo cuando llega una jugada nueva */
+  var mdo=$('#md'),msc=mdo?mdo.scrollTop:0,dn=S.match&&nextDec(S.match),key=S.match?(dn&&(S.match.clock||0)>=dn.min?'d'+dn.min:'w'):'post';
+  app.innerHTML='<div id="md" class="md">'+mdHTML()+'</div>'+modalHTML()+popHTML()+(UI.pen&&S.match?penAimHTML():'')+busyH+toastsHTML();
+  var md2=$('#md');if(md2)md2.scrollTop=UI.mdKey===key||key==='w'?msc:0;UI.mdKey=key;UI.lastTab='';
+ }else{
  var v=(VIEWS[S.tab]||viewHome)();
- app.innerHTML=sideHTML()+topHTML()+'<main id="view"><div class="page">'+pageHead()+v+'</div></main>'+navHTML()+(UI.sq?squadHTML():'')+modalHTML()+(S.neg&&!S.summary?negHTML():'')+popHTML()+(UI.share?shareHTML():'')+(UI.pen&&S.match?penAimHTML():'')+(UI.busy?'<div class="busy" role="status"><div class="spin" aria-hidden="true"></div><b>'+UI.busy+'</b></div>':'')+
+ app.innerHTML=sideHTML()+topHTML()+'<main id="view"><div class="page">'+(typeof mdBanner==='function'?mdBanner():'')+pageHead()+v+'</div></main>'+navHTML()+(UI.sq?squadHTML():'')+modalHTML()+(S.neg&&!S.summary?negHTML():'')+popHTML()+(UI.share?shareHTML():'')+busyH+
   toastsHTML();
  if(UI.lastTab===S.tab&&$('#view'))$('#view').scrollTop=sc;else if($('#view'))$('#view').scrollTop=0;
  UI.lastTab=S.tab;
+ }
  /* mantener el foco del teclado tras repintar */
  if(fid){var sel='[data-a="'+fid[0]+'"]'+(fid[1]!=null?'[data-id="'+fid[1]+'"]':'');try{var el=document.querySelector('.modal '+sel)||document.querySelector('#view '+sel)||document.querySelector(sel);if(el)el.focus({preventScroll:true});}catch(x){}}
  Array.prototype.forEach.call(document.querySelectorAll('.dis'),function(el){el.setAttribute('aria-disabled','true');});
@@ -74,18 +83,20 @@ function render(){
 }
 /* reloj del partido en directo: corre solo en la pestaña Partido y sin ventanas abiertas */
 var liveT=null;
-function liveRuns(){return S&&S.match&&!S.pre&&S.tab==='match'&&!UI.pop&&!UI.pen&&!(document.hidden);}
+function liveRuns(){return S&&S.match&&!S.pre&&!UI.mdOut&&!UI.pop&&!UI.pen&&!(document.hidden);}
 function liveTick(){
  if(liveT&&typeof clearTimeout==='function')clearTimeout(liveT);liveT=null;
  if(!liveRuns())return;var M=S.match;if((M.clock||0)>=liveTarget(M)&&nextDec(M))return;
  liveT=setTimeout(function(){liveT=null;if(!liveRuns())return;var r=liveStep();
-  if(r==='min'){var el=$('#livein');if(el){el.innerHTML=liveInner();liveTick();}else render();}
+  if(r==='min'){if(typeof mdMinute==='function'&&mdMinute()){liveTick();return;}var el=$('#livein');if(el){el.innerHTML=liveInner();liveTick();}else render();}
   else if(r!=='end'){save();render();}},VELMS[liveSpeed()]);
 }
 document.addEventListener('visibilitychange',function(){if(S&&S.match)liveTick();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.pop){var c=document.querySelector('[data-a=popclose]');if(c)c.click();return;}if(e.key==='Escape'&&UI.sq){UI.sq=null;render();}});document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
  var a=b.getAttribute('data-a'),id=b.getAttribute('data-id'),n=+b.getAttribute('data-n'),i=+b.getAttribute('data-i');
+ if(a==='play'&&n===1&&S&&typeof mdFS==='function')mdFS(true);
+ if(typeof mdBlocked==='function'&&mdBlocked(a)){toast('Estás dentro de un partido: aquí solo puedes mirar. Vuelve al partido para seguir.',1);return;}
  if(a==='start'){var nm=(($('#nm')?$('#nm').value:setupState.name)||'').trim();if(!nm){setupErr='Escribe un nombre.';setupState.step=2;UI.focusName=1;render();return;}setupErr='';setupState.name=nm;newGame(nm,setupState.pos,setupState.tp,setupState.ts,setupState.nat,setupState.co,setupState.ver==='real',setupState.look);S.diff=setupState.diff||'normal';CUR=UI.newSlot||freeSlot()||1;saveNow();UI.comp=null;render();return;}
  if(a==='gfx'){setGfxMode(id);render();return;}
  if(a==='sdiff'&&!S){setupState.diff=id;render();return;}
@@ -120,7 +131,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&UI.pop){var
   negadj:function(){negAdj(id,n);},negprop:negPropose,negacc:negAcceptCur,negquit:negQuit,
   bm:function(){boardAns(i);},treq:function(){transferReq();},treqno:transferWithdraw,tforce:transferForce,
   ad:function(){adDo(i,!!n);},bizbuy:function(){bizBuy(id);},bizup:function(){bizUp(id);},bizmg:function(){bizMg(id);},bizsell:function(){bizSell(id);},
-  lang:function(){setLang(id);},
+  lang:function(){setLang(id);},mdexit:mdExit,mdback:mdBack,mdfin:mdFinish,
   choose:function(){choose(i);},tenpick:function(){tenChoose(i);},auto:function(){S.auto=!!n;save();render();},
   press:function(){pressAnswer(i);},pressskip:pressSkip,
   ev:function(){doEvent(i);},injdec:function(){injSet(id);},polem:function(){polemDo(i);},act:function(){doAct(id);},post:postPaid,
