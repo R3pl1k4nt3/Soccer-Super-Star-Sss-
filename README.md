@@ -159,6 +159,9 @@ Al abrir el juego aparece el **menú de partidas**: tres huecos para tener varia
 | `TECNOLOGIA.md` | Arquitectura, modelo de datos y fórmulas |
 | `tests/bot.js` | Bot que juega carreras completas |
 | `tests/simulacion.js` | Ejecuta el bot en Node con varias posiciones y países |
+| `tests/auditoria.js` | Auditoría de usabilidad dentro de la página: el bot recorre el juego pulsando la pantalla y mide botones, letra, desbordes, rendimiento, errores y si el partido se mueve solo |
+| `tests/auditoria-movil.js` | Lanza la auditoría en 8 móviles emulados con Playwright, más Lighthouse y axe |
+| `tests/informe.js` | Convierte los resultados en el informe HTML con capturas y el resumen para GitHub |
 
 ## Pruebas
 
@@ -167,6 +170,25 @@ node tests/simulacion.js 5
 ```
 
 Juega 5 temporadas con cinco carreras distintas (posiciones, nacionalidades y países), renderiza todas las pestañas y comprueba que la partida cabe en `localStorage`. Si hay un error de lógica, falla con la traza. El bot también se puede cargar en la consola del navegador (`tests/bot.js`, función `botCarrera`).
+
+### Auditoría de usabilidad en móvil
+
+En GitHub: **Actions → Auditoría móvil → Run workflow** (también corre cada lunes y cuando cambia el juego). Un bot juega en iPhone SE, iPhone 13 (vertical y horizontal), Galaxy S8, Pixel 7 (vertical, horizontal y en inglés) e iPad Mini, con WebKit (el motor de Safari) y Chromium. En cada pantalla mide:
+
+- botones pequeños para el dedo, botones que se pisan o quedan tapados, texto diminuto, contenido que se sale por el lado o se corta, barras fijas que tapan demasiado y campos que hacen zoom en iPhone;
+- lo que tarda en pintarse cada pantalla y cada minuto del partido, bloqueos, saltos de diseño (CLS) y errores de JavaScript;
+- si la pantalla del partido se mueve sola y si «Salir del partido» bloquea de verdad las acciones;
+- accesibilidad con axe-core, y Lighthouse (rendimiento, accesibilidad, buenas prácticas y SEO) en móvil y ordenador.
+
+El resumen con las mejoras propuestas aparece en la página de la ejecución; el informe completo con capturas está en **Artifacts → informe-movil** (abrir `index.html`). Con Node en local:
+
+```bash
+npm install --no-save playwright axe-core lighthouse
+npx playwright install --with-deps chromium webkit
+node tests/auditoria-movil.js 3
+```
+
+Sin instalar nada, en la consola del navegador: cargar `tests/auditoria.js` y ejecutar `await AUD.run({partidos:2})`.
 
 ## Ideas pendientes
 

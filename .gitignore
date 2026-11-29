@@ -4,3 +4,5 @@ js/escudos-reales.js
 diseno/entregas/**/*.zip
 diseno/entregas/**/*.html
 diseno/entregas/material/inventario.json
+/informe/
+node_modules/

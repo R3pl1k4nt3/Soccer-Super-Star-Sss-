@@ -1,0 +1,50 @@
+# Auditoría de usabilidad en móvil: un bot juega en 8 móviles emulados (iPhone y Android, vertical y horizontal,
+# también en inglés), mide botones, letra, lo que se sale o se corta, rendimiento, errores y si la pantalla del
+# partido se mueve sola, y pasa Lighthouse y axe. Deja un informe con capturas en Artifacts → informe-movil
+# y un resumen en la propia página de la ejecución.
+# Se lanza a mano (Actions → Auditoría móvil → Run workflow), cada lunes y cuando cambia el juego.
+name: Auditoría móvil
+
+on:
+  workflow_dispatch:
+    inputs:
+      partidos:
+        description: Partidos en directo por móvil
+        default: '3'
+      moviles:
+        description: Solo estos móviles (vacío = todos; p. ej. iphone-se,pixel-7)
+        default: ''
+  schedule:
+    - cron: '0 6 * * 1'
+  push:
+    branches: [main]
+    paths: ['js/**', 'css/**', 'index.html', 'tests/auditoria*.js', 'tests/informe.js']
+
+concurrency:
+  group: auditoria-movil
+  cancel-in-progress: true
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Playwright, axe y Lighthouse
+        run: |
+          npm install --no-save --no-audit --no-fund playwright axe-core lighthouse
+          npx playwright install --with-deps chromium webkit
+      - name: Jugar y medir en los móviles
+        env:
+          AUD_SOLO: ${{ github.event.inputs.moviles }}
+        run: node tests/auditoria-movil.js ${{ github.event.inputs.partidos || '3' }}
+      - name: Guardar el informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-movil
+          path: informe/
+          retention-days: 30
