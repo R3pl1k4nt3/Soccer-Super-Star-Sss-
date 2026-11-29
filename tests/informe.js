@@ -105,7 +105,7 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}code{background:#1d2
  h+='</main></body></html>';
  fs.writeFileSync(path.join(dir,'index.html'),h);
  /* resumen corto para GitHub */
- let md=`## Informe de usabilidad en móvil\n\n${M.length} móviles · ${datos.partidos} partidos en directo por móvil. Informe completo con capturas: https://r3pl1k4nt3.github.io/Soccer-Super-Star-Sss-/auditoria/ (también en **Artifacts → informe-movil**).\n\n`;
+ let md=`## Informe de usabilidad en móvil\n\n${M.length} móviles · ${datos.partidos} partidos en directo por móvil. Informe completo con capturas en **Artifacts → informe-movil**.\n\n`;
  if(lh.movil&&lh.movil.cat)md+=`**Lighthouse móvil:** rendimiento ${lh.movil.cat.performance} · accesibilidad ${lh.movil.cat.accessibility} · buenas prácticas ${lh.movil.cat['best-practices']} · SEO ${lh.movil.cat.seo}\n\n`;
  md+='| Móvil | Pantallas | Alta / media / baja | Errores | Saltos | Pintado p95 |\n|---|---|---|---|---|---|\n';
  M.forEach(m=>{md+=`| ${m.movil.nombre} | ${(m.screens||[]).length} | ${cuenta(m,'alta')} / ${cuenta(m,'media')} / ${cuenta(m,'baja')} | ${(m.errores||[]).length+(m.fallosPagina||[]).length} | ${(m.saltos||[]).length} | ${ms((m.pintado||{}).p95)} |\n`;});

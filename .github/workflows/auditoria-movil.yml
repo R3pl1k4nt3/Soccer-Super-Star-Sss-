@@ -21,7 +21,7 @@ on:
     paths: ['js/**', 'css/**', 'index.html', 'tests/auditoria*.js', 'tests/informe.js']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: auditoria-movil
@@ -51,14 +51,3 @@ jobs:
           name: informe-movil
           path: informe/
           retention-days: 30
-      # Provisional: copia el informe a la carpeta auditoria/ de la web para leerlo sin iniciar sesión en GitHub
-      # (https://r3pl1k4nt3.github.io/Soccer-Super-Star-Sss-/auditoria/). Para quitarlo: borrar este paso y la carpeta.
-      - name: Publicar el informe en la web
-        if: success()
-        run: |
-          rm -rf auditoria && cp -r informe auditoria
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A auditoria
-          git commit -q -m "Informe de la auditoría móvil" || exit 0
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
