@@ -26,24 +26,39 @@ function pageHead(){
 }
 function dots(){return {home:homeBadge(),life:!!S.event||!!S.pol||!!S.bm||!!S.neg||!!(S.sci&&S.sci.offer)||(S.ads||[]).length>0||!S.post||S.spons.some(function(s){return s.done<s.posts&&s.wk!==S.slot;}),biz:S.sofs.length>0,match:!!(S.match||S.press)};}
 function sideHTML(){
- var c=myClub(),kit=clubColors(c),d=dots();
+ var c=myClub(),kit=clubColors(c),d=dots(),en=Math.round(S.energy);
  return '<aside id="side" aria-label="Menú principal"><div class="brand">'+(logoPlus(26)||'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z" fill="currentColor"/></svg>')+'Estrella del Balón</div>'+
-  '<div class="me-card"><div class="face">'+faceSVG(S.look,kit,64)+'</div><div><b>'+esc(S.name)+'</b><span class="small mut">'+POS[S.pos]+' · '+S.age+' años</span><div class="small mut">'+esc(c.n)+'</div></div></div>'+
-  '<div class="me-stats"><div><b class="star num">'+ds(overall())+'</b><span>Valoración</span></div><div><b class="money num">'+fmt(S.money)+'</b><span>Dinero</span></div><div><b class="num">'+S.medals+'</b><span>Medallas</span></div></div>'+
-  '<nav class="sidenav" aria-label="Secciones">'+TABS.map(function(t){return '<button data-a="tab" data-id="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span>'+t[1]+'</span>'+(d[t[0]]?'<span class="dot'+(typeof d[t[0]]==='number'?' n':'')+'" aria-label="Pendiente">'+(typeof d[t[0]]==='number'?d[t[0]]:'')+'</span>':'')+'</button>';}).join('')+'</nav>'+
+  '<div class="me-card"><div class="face">'+faceSVG(S.look,kit,64)+'</div><div style="min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(S.name)+'</b><span class="small mut">'+POS[S.pos]+' · '+S.age+' años</span><div class="small mut" style="display:flex;align-items:center;gap:5px;margin-top:2px">'+crestSVG(c,18)+'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.n)+'</span></div></div></div>'+
+  '<div class="me-stats"><div><b class="star num">'+ds(overall())+'</b><span>OVR</span></div><div><b class="money num">'+fmt(S.money)+'</b><span>Dinero</span></div><div><b class="num '+(en<35?'bad':'')+'">'+en+'%</b><span>Energía</span></div></div>'+
+  '<nav class="sidenav" aria-label="Secciones">'+TABS.map(function(t){return '<button data-a="tab" data-id="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+(t[0]==='match'?' class="nav-match"':'')+'>'+ico(t[0])+'<span>'+t[1]+'</span>'+(d[t[0]]?'<span class="dot'+(typeof d[t[0]]==='number'?' n':'')+'" aria-label="Pendiente">'+(typeof d[t[0]]==='number'?d[t[0]]:'')+'</span>':'')+'</button>';}).join('')+'</nav>'+
   '<button class="go alt block" data-a="menu" style="margin-top:6px">Menú de partidas</button><a class="lnk small" href="https://github.com/R3pl1k4nt3/Soccer-Super-Star-Sss-/issues/new" target="_blank" rel="noopener" style="display:block;margin-top:8px">Enviar sugerencias o fallos</a><div class="side-foot">'+MONTHS[S.cal[Math.min(S.slot,S.cal.length-1)].m]+' · temporada '+S.season+(S.real?'<br>Versión real · no comercial, solo para pruebas y uso particular.':'')+'</div></aside>';
 }
 function topHTML(){
- var c=myClub(),sl=S.cal[Math.min(S.slot,S.cal.length-1)];
- return '<header id="top"><div class="face">'+faceSVG(S.look,clubColors(c),38)+'</div>'+
-  '<div class="stat" title="Valoración"><span class="star" aria-hidden="true">★</span><span class="num">'+ds(overall())+'</span><span class="sr">de valoración</span></div>'+
-  '<div class="stat money num" title="Dinero">'+fmt(S.money)+'</div>'+
-  '<div class="stat" title="Medallas"><span class="medal" aria-hidden="true"></span><span class="num">'+S.medals+'</span><span class="sr">medallas</span></div>'+
-  '<div class="when"><b>'+esc(S.name)+'</b>'+S.age+' años · T'+S.season+' · '+MONTHS[sl.m]+'</div><button class="chip topmenu" data-a="menu" aria-label="Menú de partidas">Menú</button></header>';
+ var c=myClub(),sl=S.cal[Math.min(S.slot,S.cal.length-1)],en=Math.round(S.energy);
+ return '<header id="top">'+
+  '<div class="top-id"><div class="face">'+faceSVG(S.look,clubColors(c),36)+'</div>'+crestSVG(c,24)+'</div>'+
+  '<div class="tpills">'+
+   '<div class="tpill" title="Valoración"><span class="star" aria-hidden="true">★</span><b class="num">'+Math.round(overall())+'</b></div>'+
+   '<div class="tpill money" title="Dinero"><b class="num">'+fmt(S.money)+'</b></div>'+
+   '<div class="tpill '+(en<35?'bad':'')+'" title="Energía"><span aria-hidden="true">⚡</span><b class="num">'+en+'%</b></div>'+
+  '</div>'+
+  '<div class="when"><b>T'+S.season+' · '+MONTHS[sl.m].slice(0,3)+'</b><span>'+S.medals+' med.</span></div>'+
+  '<button class="topmenu-btn" data-a="menu" aria-label="Menú de partidas" title="Menú de partidas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></header>';
 }
-function navHTML(){var d=dots();return '<nav id="nav" aria-label="Secciones">'+TABS.map(function(t){return '<button data-a="tab" data-id="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span>'+(TABSHORT[t[0]]||t[1])+'</span>'+(d[t[0]]?'<span class="navdot'+(typeof d[t[0]]==='number'?' n':'')+'" aria-label="Pendiente">'+(typeof d[t[0]]==='number'?d[t[0]]:'')+'</span>':'')+'</button>';}).join('')+'</nav>';}
+function navHTML(){var d=dots();return '<nav id="nav" aria-label="Secciones">'+TABS.map(function(t){var isM=t[0]==='match';return '<button data-a="tab" data-id="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+(isM?' class="nav-play"':'')+'><span class="nav-ic">'+ico(t[0])+'</span><span>'+(TABSHORT[t[0]]||t[1])+'</span>'+(d[t[0]]?'<span class="navdot'+(typeof d[t[0]]==='number'?' n':'')+'" aria-label="Pendiente">'+(typeof d[t[0]]==='number'?d[t[0]]:'')+'</span>':'')+'</button>';}).join('')+'</nav>';}
 function toastsHTML(){return '<div id="toasts" role="status" aria-live="polite">'+toasts.map(function(t){return '<div class="toast '+(t.err?'err':'')+'">'+esc(t.m)+'</div>';}).join('')+'</div>';}
+function applyClubTheme(){
+ try{
+  if(typeof document==='undefined'||!document.documentElement)return;
+  var r=document.documentElement.style;
+  if(!S||!S.pl||!S.pl[S.me]||S.pl[S.me].c<0){r.removeProperty('--club-a');r.removeProperty('--club-b');return;}
+  var kc=clubColors(myClub());
+  r.setProperty('--club-a',kc.a||'#2bd47d');
+  r.setProperty('--club-b',kc.b||'#f5c542');
+ }catch(e){}
+}
 function render(){
+ applyClubTheme();
  var app=$('#app');if(!app)return;
  if(!S){
   /* pantallas de inicio y creación: al repintar se conserva el desplazamiento y el control activo */

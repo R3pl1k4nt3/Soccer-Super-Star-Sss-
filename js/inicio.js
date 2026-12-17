@@ -21,7 +21,8 @@ function normTab(){
 }
 function subOf(tab){S.sub=S.sub||{};return S.sub[tab]||SUBS[tab][0][0];}
 function subSet(tab,s){S.sub=S.sub||{};S.sub[tab]=s;}
-function subTabs(tab){var cur=subOf(tab);return '<div class="subtabs wide" role="tablist" aria-label="Secciones">'+SUBS[tab].map(function(s){var on=s[0]===cur;return '<button role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" data-a="sub" data-k="'+tab+'" data-id="'+s[0]+'">'+s[1]+'</button>';}).join('')+'</div>';}
+var SUBSHORT={red:'Redes',pers:'Personal',agent:'Agente',comp:'Ligas',hist:'Carrera',spon:'Marcas'};
+function subTabs(tab){var cur=subOf(tab);return '<div class="subtabs wide" role="tablist" aria-label="Secciones">'+SUBS[tab].map(function(s){var on=s[0]===cur,sh=SUBSHORT[s[0]];return '<button role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" data-a="sub" data-k="'+tab+'" data-id="'+s[0]+'">'+(sh?'<span class="sub-lg">'+s[1]+'</span><span class="sub-sm">'+sh+'</span>':s[1])+'</button>';}).join('')+'</div>';}
 
 function lookCard(){
  var kit=clubColors(myClub());
@@ -66,15 +67,52 @@ function formChips(){
  var f=S.form||[];if(!f.length)return '<span class="small mut">Sin partidos todavía.</span>';
  return f.map(function(r){var c=r>=7.5?'f-top':r>=6.5?'f-good':r>=5.5?'f-mid':'f-bad';return '<span class="fchip '+c+'" title="Nota '+ds(r)+'">'+ds(r)+'</span>';}).join('');
 }
+function radarSVG(size){
+ size=size||188;
+ var cats=S.pos==='POR'?[['men','Mental'],['fis','Físico'],['def','Portería'],['med','Distrib.'],['ata','Ataque']]:
+  [['men','Mental'],['fis','Físico'],['def','Defensa'],['med','Medioc.'],['ata','Ataque']];
+ var vals=cats.map(function(c){return clamp(Math.round(catAvg(c[0])||0),0,99);});
+ var cx=105,cy=96,R=58,n=5,pts=[],rings='';
+ [0.33,0.66,1].forEach(function(f){
+  var rp=[];for(var i=0;i<n;i++){var a=-Math.PI/2+i*Math.PI*2/n;rp.push((cx+Math.cos(a)*R*f).toFixed(1)+','+(cy+Math.sin(a)*R*f).toFixed(1));}
+  rings+='<polygon points="'+rp.join(' ')+'" fill="none" stroke="rgba(148,163,184,.22)" stroke-width="1"/>';
+ });
+ var axes='',lbls='',dots='';
+ for(var i=0;i<n;i++){
+  var a=-Math.PI/2+i*Math.PI*2/n,ax=cx+Math.cos(a)*R,ay=cy+Math.sin(a)*R;
+  var vf=Math.max(0.12,vals[i]/99),vx=cx+Math.cos(a)*R*vf,vy=cy+Math.sin(a)*R*vf;
+  pts.push(vx.toFixed(1)+','+vy.toFixed(1));
+  axes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ax.toFixed(1)+'" y2="'+ay.toFixed(1)+'" stroke="rgba(148,163,184,.18)" stroke-width="1"/>';
+  dots+='<circle cx="'+vx.toFixed(1)+'" cy="'+vy.toFixed(1)+'" r="3.2" fill="#f5c542" stroke="#0a101d" stroke-width="1.2"/>';
+  var lx=cx+Math.cos(a)*(R+24),ly=cy+Math.sin(a)*(R+19);
+  lbls+='<text x="'+lx.toFixed(1)+'" y="'+(ly-2).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">'+cats[i][1]+'</text>'+
+   '<text x="'+lx.toFixed(1)+'" y="'+(ly+10).toFixed(1)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="13" font-weight="800" fill="#f5c542">'+vals[i]+'</text>';
+ }
+ return '<svg class="radar-svg" viewBox="0 0 210 192" width="'+size+'" height="'+Math.round(size*0.91)+'" role="img" aria-label="Radar de habilidades">'+
+  rings+axes+
+  '<polygon points="'+pts.join(' ')+'" fill="rgba(43,212,125,.24)" stroke="#2bd47d" stroke-width="2.2" stroke-linejoin="round"/>'+
+  dots+lbls+'</svg>';
+}
 function viewHome(){
- var me=S.pl[S.me],c=myClub(),kit=clubColors(c),lg=lgOf(c.id),tb=table(lg),pos=tb.indexOf(c)+1,en=Math.round(S.energy),un=unreadN();
- var h='<div class="card wide herocard"><div class="hero2"><div class="hfig">'+portraitSVG(S.look,kit,120,'Retrato de '+S.name)+'</div><div class="hinfo">'+
-  '<b class="hname">'+esc(S.name)+'</b><span class="mut">'+POS[S.pos]+' · '+S.age+' años · '+natName(me.nat)+'</span>'+
-  '<span class="hclub">'+crestSVG(c,22)+esc(c.n)+' <span class="mut small">· '+esc(lg.n)+', '+pos+'º</span></span>'+
-  '<div class="hstats"><div><b class="star num">'+ds(overall())+'</b><span>Valoración</span></div><div><b class="good num">'+fmv(mv(me))+'</b><span>Valor</span></div><div><b class="num">'+Math.round(starterP(c)*100)+'%</b><span>Titular</span></div></div>'+
-  '<div class="hform"><span class="small mut">Forma</span>'+formChips()+'</div></div>'+
-  '<div class="hbars"><div class="rowb small"><span>Energía</span><span class="num">'+en+'%</span></div><div class="bar big en '+(en<30?'low':'')+'"><i style="width:'+en+'%"></i></div>'+
-  '<div class="rowb small" style="margin-top:8px"><span>Moral</span><span class="num">'+S.moral+'</span></div><div class="bar big '+(S.moral<35?'low':'en')+'"><i style="width:'+S.moral+'%"></i></div></div></div></div>';
+ var me=S.pl[S.me],c=myClub(),kit=clubColors(c),lg=lgOf(c.id),tb=table(lg),pos=tb.indexOf(c)+1,en=Math.round(S.energy),un=unreadN(),ov=overall();
+ var cardTier=ov>=85?'pro-eli':ov>=75?'pro-gold':ov>=65?'pro-sil':'pro-bas';
+ var h='<div class="card wide herocard club-hero"><div class="hero-pro">'+
+  '<div class="fcard '+cardTier+'">'+
+   '<div class="fcard-top"><div class="fcard-ovr"><b class="num">'+Math.round(ov)+'</b><span>'+S.pos+'</span></div><div class="fcard-cr">'+crestSVG(c,30)+'</div></div>'+
+   '<div class="fcard-fig">'+portraitSVG(S.look,kit,108,'Retrato de '+S.name)+'</div>'+
+   '<div class="fcard-nm">'+esc(S.name)+'</div>'+
+  '</div>'+
+  '<div class="hinfo">'+
+   '<div class="rowb" style="flex-wrap:wrap"><b class="hname">'+esc(S.name)+'</b><span class="gpill g-eli">★ '+ds(ov)+' OVR</span></div>'+
+   '<span class="mut">'+POS[S.pos]+' · '+S.age+' años · '+natName(me.nat)+'</span>'+
+   '<span class="hclub">'+crestSVG(c,22)+esc(c.n)+' <span class="mut small">· '+esc(lg.n)+', '+pos+'º</span></span>'+
+   '<div class="hstats"><div><b class="good num">'+fmv(mv(me))+'</b><span>Valor</span></div><div><b class="num">'+Math.round(starterP(c)*100)+'%</b><span>Titular</span></div><div><b class="num">'+S.ss.g+' / '+S.ss.a+'</b><span>G / A temp.</span></div></div>'+
+   '<div class="hform"><span class="small mut">Forma</span>'+formChips()+'</div>'+
+   '<div class="hbars-in"><div class="rowb small"><span>Energía</span><span class="num">'+en+'%</span></div><div class="bar big en '+(en<30?'low':'')+'"><i style="width:'+en+'%"></i></div>'+
+   '<div class="rowb small" style="margin-top:6px"><span>Moral</span><span class="num">'+S.moral+'</span></div><div class="bar big '+(S.moral<35?'low':'en')+'"><i style="width:'+S.moral+'%"></i></div></div>'+
+  '</div>'+
+  '<div class="hradar"><div class="small mut" style="text-align:center;margin-bottom:2px">Perfil técnico</div>'+radarSVG(186)+'</div>'+
+  '</div></div>';
  h+=tutCard();
  /* próximo partido */
  h+='<div class="card"><h3>Próximo partido</h3>'+nextInfo()+(S.match||S.press?'<button class="go block" data-a="go" data-id="match" style="margin-top:10px">Ir al partido</button>':

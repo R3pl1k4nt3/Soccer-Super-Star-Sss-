@@ -31,8 +31,19 @@ function newsWeekly(rep){
 }
 function newsCard(){
  var N=S.news||[];if(!N.length)return '';
- return '<div class="card"><h3>Diario Balón</h3>'+N.slice(0,4).map(function(x){return '<div class="ev"><b style="min-width:62px;font-size:13px">T'+x.s+' · '+x.m+'</b><span class="'+(x.k==='yo'?'me':'')+'">'+esc(x.t)+'</span></div>';}).join('')+
-  (N.length>4?'<details class="hit"><summary><b>Hemeroteca</b><span class="num mut">'+N.length+'</span></summary>'+N.slice(4).map(function(x){return '<div class="ev"><b style="min-width:62px;font-size:13px">T'+x.s+' · '+x.m+'</b><span>'+esc(x.t)+'</span></div>';}).join('')+'</details>':'')+'</div>';
+ var top=N[0],rest=N.slice(1,4);
+ var h='<div class="card news-paper"><div class="np-mast"><span class="np-brand">DIARIO BALÓN</span><span class="np-ed">EDICIÓN DEPORTIVA · T'+S.season+'</span></div>'+
+  '<div class="np-lead'+(top.k==='yo'?' me':'')+'"><span class="np-tag">'+(top.k==='yo'?'PORTADA · PROTAGONISTA':'ACTUALIDAD')+' · '+top.m.toUpperCase()+'</span><h4>'+esc(top.t)+'</h4></div>';
+ if(rest.length){
+  h+='<div class="np-sub">'+rest.map(function(x){
+   return '<div class="np-it'+(x.k==='yo'?' me':'')+'"><span class="np-dt">T'+x.s+' · '+x.m+'</span><b>'+esc(x.t)+'</b></div>';
+  }).join('')+'</div>';
+ }
+ if(N.length>4){
+  h+='<details class="hit" style="margin-top:8px"><summary><b>Hemeroteca</b><span class="num mut">'+N.length+'</span></summary>'+
+   N.slice(4).map(function(x){return '<div class="ev"><b style="min-width:62px;font-size:13px">T'+x.s+' · '+x.m+'</b><span>'+esc(x.t)+'</span></div>';}).join('')+'</details>';
+ }
+ return h+'</div>';
 }
 
 /* ---------- capitanía ---------- */

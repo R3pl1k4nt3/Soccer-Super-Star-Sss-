@@ -26,18 +26,29 @@ function pressCard(){
 }
 function decisionCard(md){
  var M=S.match,d=nextDec(M),sc=scoreAt(M,d.min),main=S.pl[d.main];
- var tags=(d.phase===2?' <span class="badge chain-b">FASE 2 · CONTINÚA</span>':'')+(d.late?' <span class="badge late-b">TRAMO FINAL</span>':'')+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'');
+ var kit=clubColors(myClub()),oppKit=typeof oppMatchColors==='function'?oppMatchColors(kit):{a:'#d32f2f',b:'#fff',st:0};
+ var myOv=Math.round(overall()),tags=(d.phase===2?' <span class="badge chain-b">FASE 2 · CONTINÚA</span>':'')+(d.late?' <span class="badge late-b">TRAMO FINAL</span>':'')+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'');
  var h='<div class="card wide hl'+(d.phase===2?' hl-chain':'')+'"><div class="rowb"><h3 style="margin:0">Minuto '+d.min+"'"+tags+'</h3>'+(md?'':'<b class="num">'+esc(M.hn)+' '+sc[0]+' - '+sc[1]+' '+esc(M.an)+'</b>')+'</div>';
- h+='<p style="margin:8px 0 4px">'+d.sit+'</p><div class="small" style="margin-bottom:10px">Te enfrentas a <b class="star">'+esc(main.n)+'</b> <span class="mut">('+POS[main.p]+', '+main.a+' años, valoración '+main.o+')</span>'+(d.dec?'. Si sale bien o mal, pesa el doble en tu nota y en el resultado.':'')+'</div>';
+ /* cara a cara visual Tú vs Rival */
+ h+='<div class="duel-vs">'+
+  '<div class="dv-side me"><div class="face">'+faceSVG(S.look,kit,44)+'</div><div><b>'+esc(S.name)+'</b><div class="small mut">'+S.pos+' · <span class="star num">'+myOv+'</span></div></div></div>'+
+  '<div class="dv-mid">VS</div>'+
+  '<div class="dv-side opp"><div><b>'+esc(main.n)+'</b><div class="small mut">'+main.p+' · <span class="num '+(main.o>myOv?'bad':'good')+'">'+main.o+'</span></div></div>'+
+  '<div class="dv-badge" style="background:'+oppKit.a+';border-color:'+oppKit.b+'">'+main.p+'</div></div>'+
+  '</div>';
+ h+='<p style="margin:8px 0 8px">'+d.sit+(d.dec?' <span class="small bad">(Pesa el doble en tu nota y resultado)</span>':'')+'</p>';
  h+='<div class="duel"><div>'+pitchSVG(M,d)+momentumBar(M,d);
  d.opts.forEach(function(o,i){var pr=duelP(o),rk=['bajo','medio','alto'][o.rk],op=S.pl[o.op];
+  var myAvg=Math.round(skAvg(o.sk)),hisArr=oppVals(o),hisAvg=Math.round(hisArr.reduce(function(s,x){return s+x[1];},0)/Math.max(1,hisArr.length));
   var mine=o.sk.map(function(id){return (SKNAME[id]||id)+' '+Math.round(skv(id));}).join(' · ');
-  var his=oppVals(o).map(function(x){return x[0]+' '+x[1];}).join(' · ');
+  var his=hisArr.map(function(x){return x[0]+' '+x[1];}).join(' · ');
+  var share=clamp(Math.round(myAvg/(Math.max(1,myAvg+hisAvg))*100),18,82);
   var spTag=o.spTrait?'<span class="sp-tag">Rasgo · '+esc(o.spName)+(typeof TIERS!=='undefined'&&TIERS[o.spTier||0]?' ('+TIERS[o.spTier||0].n+')':'')+'</span>':'';
   var chTag=(o.chain&&!d.chained)?'<span class="chain-tag">→ 2 fases</span>':'';
   h+='<button class="opt'+(o.spTrait?' sptrait':'')+'" data-a="choose" data-i="'+i+'"><div class="rowb"><span>'+esc(o.n)+chTag+'</span><span class="num" style="color:'+(pr>0.6?'var(--good)':pr>0.4?'var(--gold)':'var(--bad)')+'">'+Math.round(pr*100)+'%</span></div>'+
    (spTag?'<div style="margin:2px 0 3px">'+spTag+'</div>':'')+
-   '<div class="small mut" style="font-family:var(--fb);font-weight:400">Riesgo '+rk+(o.shot?' · disparo':'')+' · Tú: '+mine+'<br>Contra '+esc(op.n)+' ('+op.p+'): '+his+'</div></button>';});
+   '<div class="cmp-row"><span class="num '+(myAvg>=hisAvg?'good':'mut')+'">Tú '+myAvg+'</span><div class="cmp-bar"><i style="width:'+share+'%"></i></div><span class="num '+(hisAvg>myAvg?'bad':'mut')+'">'+hisAvg+' '+esc(op.p)+'</span></div>'+
+   '<div class="small mut" style="font-family:var(--fb);font-weight:400">Riesgo '+rk+(o.shot?' · disparo':'')+' · '+mine+' vs '+his+'</div></button>';});
  h+='</div><div>'+oppCard(d)+'</div></div>';
  if(!md)M.decs.filter(function(x){return x.done>=0;}).forEach(function(x){h+='<div class="ev"><b class="num">'+x.min+"'</b><span>"+x.opts[x.done].n+': <b class="'+(x.ok?'good':'bad')+'">'+esc(x.res)+'</b></span></div>';});
  return h+'</div>';
@@ -168,9 +179,11 @@ function valueTable(ck){
  return h+'</table></div>';
 }
 function xiHTML(xi,title){
- var h=(title?'<h3 style="margin-top:10px">'+title+'</h3>':'')+'<div class="tw" tabindex="0"><table><tr><th>Pos</th><th>Jugador</th><th>Club</th><th>Nota</th></tr>';
+ var h=(title?'<h3 style="margin-top:10px">'+title+'</h3>':'');
+ if(typeof xiPitchHTML==='function'&&xi&&xi.length>=7)h+=xiPitchHTML(xi,title);
+ h+='<details class="hit"'+(xi&&xi.length<7?' open':'')+'><summary><b>Ver tabla detallada</b><span class="num mut">'+xi.length+'</span></summary><div class="tw" tabindex="0"><table><tr><th>Pos</th><th>Jugador</th><th>Club</th><th>Nota</th></tr>';
  xi.forEach(function(x){h+='<tr class="'+(x.me?'mine':'')+'"><td>'+x.p+'</td><td>'+esc(x.n)+(x.me?' (tú)':'')+'</td><td class="small">'+esc(x.c)+'</td><td class="num">'+(x.r==null?'-':ds(x.r))+'</td></tr>';});
- return h+'</table></div>';
+ return h+'</table></div></details>';
 }
 /* zonas de la tabla según el formato real de cada liga */
 var ZCOL={ucl:'#4fa3ff',uel:'#f39c3d',uecl:'#3ddc97',up:'var(--good)',po:'#b6e36b',down:'var(--bad)',pd:'#ffb36b'};

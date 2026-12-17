@@ -7,12 +7,33 @@
 var XISLOT={POR:[[50,88]],DFC:[[37,70],[63,70],[50,74]],LI:[[13,63]],LD:[[87,63]],MCD:[[50,55],[35,57]],MC:[[29,45],[71,45],[50,47]],MP:[[50,36]],EI:[[15,20]],ED:[[85,20]],DC:[[50,14],[35,16],[65,16]]};
 /* las animaciones solo se ven la primera vez que se pinta cada ventana (los avisos repintan la pantalla) */
 function animCls(key){if(UI.animSeen===key)return ' noanim';setTimeout(function(){UI.animSeen=key;},4500);return '';}
+function xiKitFor(cName,isMe,isGK){
+ if(isGK)return {a:'#f5c542',b:'#111827',st:0};
+ try{
+  if(isMe&&typeof myClub==='function'&&typeof clubColors==='function')return clubColors(myClub());
+  if(typeof S!=='undefined'&&S&&S.clubs&&cName){
+   for(var i=0;i<S.clubs.length;i++)if(S.clubs[i]&&S.clubs[i].n===cName)return clubColors(S.clubs[i]);
+  }
+ }catch(e){}
+ return {a:'#1d4ed8',b:'#ffffff',st:0};
+}
+function xiJerseySVG(kit,pos,isMe){
+ var u='xj'+(typeof AVN!=='undefined'?(++AVN):Math.floor(Math.random()*99999));
+ return '<svg class="xp-kit" viewBox="0 0 44 40" width="34" height="31" aria-hidden="true">'+
+  '<defs><clipPath id="'+u+'"><path d="M14 4 L4 11 L7 20 L12 17 L12 37 L32 37 L32 17 L37 20 L40 11 L30 4 Q22 9 14 4 Z"/></clipPath></defs>'+
+  '<g clip-path="url(#'+u+')"><rect width="44" height="40" fill="'+kit.a+'"/>'+
+  (kit.st?'<g fill="'+kit.b+'"><rect x="13" width="4.5" height="40"/><rect x="20" width="4.5" height="40"/><rect x="27" width="4.5" height="40"/></g>':'')+
+  '</g><path d="M14 4 L4 11 L7 20 L12 17 L12 37 L32 37 L32 17 L37 20 L40 11 L30 4 Q22 9 14 4 Z" fill="none" stroke="'+(isMe?'#f5c542':'rgba(255,255,255,.75)')+'" stroke-width="'+(isMe?2.2:1.3)+'"/>'+
+  '<text x="22" y="25" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="11.5" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.85)" stroke-width="2.5" paint-order="stroke">'+esc(pos)+'</text></svg>';
+}
 function xiPitchHTML(xi,cap){
- var used={},h='<div class="xpitch" role="img" aria-label="'+esc(cap||'Once ideal')+'">';
+ var used={},h='<div class="xpitch" role="img" aria-label="'+esc(cap||'Once ideal')+'"><div class="xp-midline" aria-hidden="true"></div><div class="xp-circle" aria-hidden="true"></div>';
  xi.forEach(function(x,i){var g=posGroup(x.p),sl=XISLOT[g]||XISLOT.MC,k=used[g]||0;used[g]=k+1;var xy=sl[k%sl.length];
   if(k>=sl.length)xy=[xy[0]+(k-sl.length+1)*9,xy[1]+4];
   var nm=String(x.n).split(' ');nm=nm.length>1?nm[0].charAt(0)+'. '+nm.slice(1).join(' '):nm[0];
-  h+='<div class="xp gin'+(x.me?' me':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%;animation-delay:'+(0.15+i*0.12).toFixed(2)+'s"><b>'+esc(nm)+'</b><span>'+esc(x.c||'')+(x.r!=null?' · '+ds(x.r):'')+'</span></div>';});
+  var kit=xiKitFor(x.c,x.me,x.p==='POR');
+  h+='<div class="xp gin'+(x.me?' me':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%;animation-delay:'+(0.12+i*0.09).toFixed(2)+'s">'+
+   xiJerseySVG(kit,x.p,x.me)+'<b>'+esc(nm)+'</b><span>'+esc(x.c||'')+(x.r!=null?' · <em class="star">'+ds(x.r)+'</em>':'')+'</span></div>';});
  return h+'</div>';
 }
 
