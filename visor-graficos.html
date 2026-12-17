@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estrella del Balón · Visor de Gráficos y Animaciones</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js"}}</script>
+<link rel="stylesheet" href="css/estilo.css?v=20261217c">
+<style>
+ body{overflow:auto}
+ .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px;display:grid;gap:18px}
+ .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+ .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+ .ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+ .ctrl label{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+ .ctrl select,.ctrl input[type=color],.ctrl input[type=number]{width:auto;min-height:36px;padding:4px 8px}
+ .ctrl input[type=color]{width:42px;padding:2px}
+ .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(43,212,125,.15);color:var(--acc);border:1px solid rgba(43,212,125,.35)}
+ .errbox{padding:10px 12px;border-radius:10px;background:rgba(255,107,107,.12);border:1px solid var(--bad);color:#ffd5d5;font-size:13px;display:none}
+ .errbox.on{display:block}
+ .avgrid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:center;padding:12px;border-radius:14px;background:radial-gradient(circle at 50% 25%,#1e3357,#0c1527);border:1px solid var(--line)}
+ .crests{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+ .crestcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:12px;background:var(--s2);border:1px solid var(--line);text-align:center}
+ .crestcard span{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="rowb" style="flex-wrap:wrap;gap:12px">
+  <div>
+   <span class="pill">LABORATORIO VISUAL · 3D + 2D CANVAS + JUGADORES + ESCUDOS</span>
+   <h1 style="font-size:36px;margin-top:6px">Estrella del Balón · Visor de pruebas</h1>
+   <p class="mut" style="margin:4px 0 0">Cambia equipación o aspecto arriba y se actualiza todo al instante: escenas 3D, animaciones 2D TV, retrato/cuerpo y escudos.</p>
+  </div>
+  <a class="go alt" href="index.html" style="text-decoration:none">Abrir juego completo</a>
+ </header>
+
+ <div id="err" class="errbox"></div>
+
+ <!-- Controles globales -->
+ <section class="card">
+  <h3>Personalización rápida (aplica a 3D, 2D y Jugador)</h3>
+  <div class="ctrl">
+   <label>Equipación:
+    <select id="preset">
+     <option value="fcb">Blaugrana (rayas)</option>
+     <option value="rma">Blanco / Azul marino</option>
+     <option value="atm">Rojiblanco (rayas)</option>
+     <option value="bvb">Amarillo / Negro</option>
+     <option value="juv">Blanquinegro (rayas)</option>
+     <option value="mci">Celeste / Blanco</option>
+     <option value="bet">Verdiblanco (rayas)</option>
+    </select>
+   </label>
+   <label>Piel:
+    <select id="skin">
+     <option value="#f6d7c3">Muy clara</option>
+     <option value="#e9b896" selected>Clara</option>
+     <option value="#d29a6e">Media</option>
+     <option value="#b07448">Morena</option>
+     <option value="#8a5531">Oscura</option>
+     <option value="#5e3a22">Muy oscura</option>
+    </select>
+   </label>
+   <label>Pelo:
+    <select id="hair">
+     <option value="co">Corto</option>
+     <option value="tu" selected>Tupé</option>
+     <option value="de">Degradado</option>
+     <option value="ri">Rizos</option>
+     <option value="af">Afro</option>
+     <option value="me">Melena</option>
+     <option value="co2">Coleta</option>
+     <option value="mo">Moño</option>
+     <option value="rs">Rastas</option>
+     <option value="ca">Calvo</option>
+    </select>
+   </label>
+   <label>Color pelo: <input id="hairc" type="color" value="#2b1d14"></label>
+   <label>Ojos:
+    <select id="eyes"><option value="no">Normales</option><option value="gr">Grandes</option><option value="ra">Rasgados</option><option value="en">Entornados</option></select>
+   </label>
+   <label>Barba:
+    <select id="beard">
+     <option value="no">Sin barba</option>
+     <option value="ct" selected>Corta</option>
+     <option value="po">Poblada</option>
+     <option value="pe">Perilla</option>
+     <option value="bi">Bigote</option>
+    </select>
+   </label>
+   <label>Dorsal: <input id="num" type="number" min="1" max="99" value="10" style="width:68px"></label>
+   <label>Manga:
+    <select id="sleeve"><option value="co">Corta</option><option value="la">Larga</option></select>
+   </label>
+   <label>Cinta:
+    <select id="band"><option value="no">No</option><option value="si">Sí</option></select>
+   </label>
+  </div>
+ </section>
+
+ <!-- Paso 1: 3D -->
+ <section class="card">
+  <h3>Paso 1 · Escenas 3D (pulido: público denso, medialuna corregida, sombra suave, focos)</h3>
+  <div class="grid3">
+   <button class="go" data-s="gol" data-extra='{"dribble":true}'>Gol con regate</button>
+   <button class="go" data-s="falta" data-extra='{"out":"gol"}'>Golazo de falta</button>
+   <button class="go" data-s="pen" data-extra='{"out":"gol","aim":{"d":"izq","h":"arriba","w":"fuerte"},"gkDir":"der"}'>Penalti (Gol)</button>
+   <button class="go alt" data-s="pen" data-extra='{"out":"parada","aim":{"d":"der","h":"media","w":"media"},"gkDir":"der"}'>Penalti (Parada)</button>
+   <button class="go" data-s="remate" data-extra='{"tipo":"chilena"}'>Gol de chilena</button>
+   <button class="go" data-s="remate" data-extra='{"tipo":"volea"}'>Gol de volea</button>
+   <button class="go" data-s="corner" data-extra='{"out":"gol"}'>Gol de córner</button>
+   <button class="go" data-s="asis">Asistencia</button>
+   <button class="go" data-s="parada">Parada (portero)</button>
+   <button class="go alt" data-s="entrada">Entrada en plancha</button>
+   <button class="go alt" data-s="tarjeta" data-extra='{"c":"r"}'>Tarjeta roja</button>
+   <button class="go" data-s="trofeo" data-extra='{"n":"Champions League"}'>Levantar trofeo</button>
+   <button class="go" data-s="gala">Gala Balón de Oro</button>
+   <button class="go alt" data-s="fichaje" data-extra='{"n":"FC Barcelona"}'>Presentación</button>
+  </div>
+ </section>
+
+ <!-- Paso 2: 2,5D y 2D Canvas -->
+ <section class="card">
+  <div class="rowb" style="margin-bottom:8px;flex-wrap:wrap">
+   <h3 style="margin:0">Paso 2 · Catálogo ampliado 2,5D (Bloque A) y Coreografías 2D (Bloque B)</h3>
+   <button class="chip" id="repAll2d">↺ Repetir todas las animaciones</button>
+  </div>
+  <h4 style="margin:8px 0 8px;color:var(--gold)">Bloque A · Nuevas cámaras 2,5D en perspectiva real de estadio</h4>
+  <div id="box25d" class="grid2" style="margin-bottom:18px"></div>
+  <h4 style="margin:8px 0 8px;color:var(--acc)">Bloque B · Coreografías tácticas 2D (4 a 7 jugadores con dorsales)</h4>
+  <div id="box2d" class="grid2"></div>
+ </section>
+
+ <!-- Paso 3: Jugadores -->
+ <section class="card">
+  <h3>Paso 3 · Retrato y cuerpo entero semirrealista</h3>
+  <div id="boxAv" class="avgrid"></div>
+ </section>
+
+ <!-- Paso 4: Escudos -->
+ <section class="card">
+  <h3>Paso 4 · Escudos heráldicos generados</h3>
+  <div id="boxCrests" class="crests"></div>
+ </section>
+</div>
+
+<script src="js/nucleo.js?v=20261217c"></script>
+<script src="js/aspecto.js?v=20261217c"></script>
+<script src="js/avatar.js?v=20261217c"></script>
+<script src="js/escudos.js?v=20261217c"></script>
+<script src="js/jugadas.js?v=20261217c"></script>
+<script src="js/balonparado.js?v=20261217c"></script>
+<script src="js/animaciones.js?v=20261217d"></script>
+<script>
+ var UI={animSeen:''},S=null;
+</script>
+<script type="module">
+ import * as S3D from './js3d/escena.js';
+ const err=document.getElementById('err');
+ window.addEventListener('error',e=>{err.textContent='Error: '+e.message;err.classList.add('on');});
+ window.addEventListener('unhandledrejection',e=>{err.textContent='Error: '+(e.reason?.message||e.reason);err.classList.add('on');});
+
+ const PRESETS={
+  fcb:{kit:'#a50044',kit2:'#004d98',st:1,shorts:'#004d98',socks:'#004d98',oppKit:'#ffffff',oppKit2:'#1b2a6b',oppSt:0,hn:'FC Barcelona',an:'Real Madrid'},
+  rma:{kit:'#f4f6fa',kit2:'#1b2a6b',st:0,shorts:'#f4f6fa',socks:'#f4f6fa',oppKit:'#cb3524',oppKit2:'#ffffff',oppSt:1,hn:'Real Madrid',an:'Atlético'},
+  atm:{kit:'#cb3524',kit2:'#ffffff',st:1,shorts:'#1b2a6b',socks:'#cb3524',oppKit:'#f4f6fa',oppKit2:'#111111',oppSt:0,hn:'Atlético',an:'Sevilla FC'},
+  bvb:{kit:'#fde100',kit2:'#111111',st:0,shorts:'#111111',socks:'#fde100',oppKit:'#dc052d',oppKit2:'#ffffff',oppSt:0,hn:'B. Dortmund',an:'Bayern'},
+  juv:{kit:'#111111',kit2:'#ffffff',st:1,shorts:'#111111',socks:'#111111',oppKit:'#0068a8',oppKit2:'#111111',oppSt:1,hn:'Juventus',an:'Inter'},
+  mci:{kit:'#6cabdd',kit2:'#ffffff',st:0,shorts:'#ffffff',socks:'#6cabdd',oppKit:'#c8102e',oppKit2:'#ffffff',oppSt:0,hn:'Man. City',an:'Liverpool'},
+  bet:{kit:'#00954c',kit2:'#ffffff',st:1,shorts:'#ffffff',socks:'#00954c',oppKit:'#ffffff',oppKit2:'#d71920',oppSt:0,hn:'Real Betis',an:'Sevilla FC'}
+ };
+
+ function curLook(){
+  return {
+   skin:document.getElementById('skin').value,face:'ov',
+   eyes:document.getElementById('eyes').value,eyec:'#3d7cc9',brow:'gr',
+   hair:document.getElementById('hair').value,hairc:document.getElementById('hairc').value,
+   beard:document.getElementById('beard').value,build:'no',shirt:'fu',
+   sleeve:document.getElementById('sleeve').value,socks:'no',
+   band:document.getElementById('band').value,wrist:'si',
+   num:+document.getElementById('num').value||10,alt:182,tat:['bd']
+  };
+ }
+ function curKit(){
+  const p=PRESETS[document.getElementById('preset').value]||PRESETS.fcb;
+  return {a:p.kit,b:p.kit2,st:p.st};
+ }
+ function opts3d(extra){
+  const p=PRESETS[document.getElementById('preset').value]||PRESETS.fcb,L=curLook();
+  return Object.assign({
+   kit:p.kit,kit2:p.kit2,st:p.st,shorts:p.shorts,socks:p.socks,
+   oppKit:p.oppKit,oppKit2:p.oppKit2,oppSt:p.oppSt,
+   meName:'Alex',num:L.num,boot:'#ff5a1f',look:L,
+   hud:{hn:p.hn,an:p.an,s0:2,s1:1,min:83}
+  },extra||{});
+ }
+
+ function refresh2DAndArt(){
+  const p=PRESETS[document.getElementById('preset').value]||PRESETS.fcb;
+  const L=curLook(),kit=curKit(),opp={a:p.oppKit,b:p.oppKit2,st:p.oppSt};
+  /* Paso 3: Retrato + cara + cuerpo entero */
+  document.getElementById('boxAv').innerHTML=
+   '<div style="text-align:center">'+portraitSVG(L,kit,190,'Retrato')+'<div class="small mut">Retrato (190 px)</div></div>'+
+   '<div style="text-align:center">'+faceSVG(L,kit,96)+'<div class="small mut" style="margin-top:6px">Miniatura (96 px)</div></div>'+
+   '<div style="text-align:center">'+bodySVG(L,kit,130)+'<div class="small mut">Cuerpo entero</div></div>';
+
+  /* Paso 2: Bloque A (2,5D) + Bloque B (2D tácticas) */
+  UI.animSeen='';
+  const samples25=[
+   {t:'Mano a mano 2,5D · Vaselina de lujo',P:{anim:'1v1',style:'chip',gk:'g',ok:1,shot:1,ef:'att',min:77,n:'1v1_chip',res:'¡Gol!',meName:'Alex',opp:'T. Courtois',oppNum:1,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Mano a mano 2,5D · Regate al portero',P:{anim:'1v1',style:'round',gk:'g',ok:1,shot:1,ef:'att',min:84,n:'1v1_round',res:'¡Gol!',meName:'Alex',opp:'J. Oblak',oppNum:1,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Falta directa 2,5D · Barrera saltando y rosca',P:{anim:'fk25',gk:'g',ok:1,shot:1,ef:'att',min:72,n:'fk25_1',res:'¡Gol!',meName:'Alex',opp:'A. Silva',oppNum:5,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Trallazo lejano / Volea 2,5D a la escuadra',P:{anim:'longshot',gk:'g',ok:1,shot:1,ef:'att',min:61,n:'ls25_1',res:'¡Gol!',meName:'Alex',opp:'R. Araújo',oppNum:4,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Paradón a la escuadra 2,5D (como Portero)',P:{anim:'gksave',ok:1,ef:'def',min:89,n:'gk25_1',res:'Evitas el gol',meName:'Alex',opp:'K. Mbappé',oppNum:9,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Penalti 2,5D · Perspectiva real',P:{anim:'pen',pout:'gol',aim:{d:'izq',h:'arriba',w:'fuerte'},gkDir:'der',min:88,n:'pen1',meName:'Alex',opp:'T. Courtois',_kit:kit,_oppKit:opp,_look:L}}
+  ];
+  const samples2d=[
+   {t:'Contraataque 3 vs 2 letal',P:{anim:'counter',gk:'a',ok:1,ef:'att',min:54,n:'cnt1',res:'Asistencia de gol',meName:'Alex',with:'L. Morales',withNum:9,opp:'M. Duarte',oppNum:4,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Pared (1-2) entre líneas + gol',P:{anim:'wallpass',gk:'g',ok:1,shot:1,ef:'att',min:39,n:'wp1',res:'¡Gol!',meName:'Alex',with:'Pedri',withNum:8,opp:'C. Casemiro',oppNum:6,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Bicicleta / Regate 1 vs 1 + golazo',P:{anim:'dribble',gk:'g',ok:1,shot:1,ef:'att',min:66,n:'drb1',res:'¡Gol!',meName:'Alex',opp:'D. Carvajal',oppNum:2,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Centro al segundo palo + cabezazo',P:{anim:'cross2',gk:'g',ok:1,shot:1,ef:'att',min:71,n:'cr2_1',res:'¡Gol!',meName:'Alex',with:'L. Yamal',withNum:19,opp:'A. Rüdiger',oppNum:22,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Salvada heroica bajo palos',P:{anim:'goalline',ok:1,ef:'def',min:86,n:'gl1',res:'Evitas el gol',meName:'Alex',opp:'E. Haaland',oppNum:9,_kit:kit,_oppKit:opp,_look:L}},
+   {t:'Cambio de orientación de 45 metros',P:{anim:'longpass',ok:1,ef:'att',min:48,n:'lp1',res:'Ganas el duelo',meName:'Alex',with:'Raphinha',withNum:11,opp:'F. Valverde',oppNum:8,_kit:kit,_oppKit:opp,_look:L}}
+  ];
+  document.getElementById('box25d').innerHTML=samples25.map(s=>
+   '<div><div class="small mut" style="margin-bottom:4px"><b>'+s.t+'</b></div>'+playAnimSVG(s.P)+'</div>'
+  ).join('');
+  document.getElementById('box2d').innerHTML=samples2d.map(s=>
+   '<div><div class="small mut" style="margin-bottom:4px"><b>'+s.t+'</b></div>'+playAnimSVG(s.P)+'</div>'
+  ).join('');
+  bootAnim2D();
+ }
+
+ function renderCrests(){
+  const clubs=[
+   {id:1,n:'Real Chamartín CF',t:1,str:88},{id:2,n:'Blaugrana FC',t:1,str:87},
+   {id:3,n:'Manzanares Atlético',t:1,str:84},{id:4,n:'Verdiblanco Sevilla',t:1,str:79},
+   {id:5,n:'Merseyside Reds',t:1,str:86},{id:6,n:'Manchester Celeste',t:1,str:87},
+   {id:7,n:'London Blues',t:1,str:82},{id:8,n:'Vecchia Signora',t:1,str:83},
+   {id:9,n:'Múnich Rojo FC',t:1,str:88},{id:10,n:'Schwarzgelb BVB',t:1,str:83},
+   {id:11,n:'Dragões do Porto',t:1,str:81},{id:12,n:'Sporting Leões',t:1,str:80}
+  ];
+  document.getElementById('boxCrests').innerHTML=clubs.map(c=>
+   '<div class="crestcard">'+crestSVG(c,68)+'<b>'+c.n+'</b><span>Fuerza '+c.str+'</span></div>'
+  ).join('');
+ }
+
+ ['preset','skin','hair','hairc','eyes','beard','num','sleeve','band'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',refresh2DAndArt);
+  document.getElementById(id).addEventListener('input',refresh2DAndArt);
+ });
+ document.getElementById('repAll2d').addEventListener('click',()=>{
+  document.querySelectorAll('[data-a2d-rep]').forEach(b=>b.click());
+ });
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  err.classList.remove('on');
+  const k=b.getAttribute('data-s');
+  const ex=b.getAttribute('data-extra')?JSON.parse(b.getAttribute('data-extra')):{};
+  try{await S3D.play(k,opts3d(ex));}
+  catch(ex2){err.textContent='Error en escena '+k+': '+(ex2?.message||ex2);err.classList.add('on');}
+ });
+
+ renderCrests();
+ refresh2DAndArt();
+</script>
+</body>
+</html>

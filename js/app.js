@@ -79,6 +79,7 @@ function render(){
  Array.prototype.forEach.call(document.querySelectorAll('.bar'),function(el){el.setAttribute('aria-hidden','true');});
  var m=document.querySelector('.modal .card');if(m&&!m.contains(document.activeElement)){m.setAttribute('tabindex','-1');m.focus({preventScroll:true});}
  liveTick();
+ if(typeof bootAnim2D==='function')bootAnim2D();
  if(UI.pop&&UI.pop.s3d&&!UI.pop.s3dRun&&typeof play3D==='function'){var P3=UI.pop;P3.s3dRun=1;play3D(P3.s3d.k,P3.s3d.o).then(function(){if(S)render();});}
 }
 /* reloj del partido en directo: corre solo en la pestaña Partido y sin ventanas abiertas */

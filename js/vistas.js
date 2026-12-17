@@ -26,13 +26,17 @@ function pressCard(){
 }
 function decisionCard(md){
  var M=S.match,d=nextDec(M),sc=scoreAt(M,d.min),main=S.pl[d.main];
- var h='<div class="card wide hl"><div class="rowb"><h3 style="margin:0">Minuto '+d.min+"'"+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'')+'</h3>'+(md?'':'<b class="num">'+esc(M.hn)+' '+sc[0]+' - '+sc[1]+' '+esc(M.an)+'</b>')+'</div>';
+ var tags=(d.phase===2?' <span class="badge chain-b">FASE 2 · CONTINÚA</span>':'')+(d.late?' <span class="badge late-b">TRAMO FINAL</span>':'')+(d.dec?' · <span class="bad">JUGADA DECISIVA</span>':'');
+ var h='<div class="card wide hl'+(d.phase===2?' hl-chain':'')+'"><div class="rowb"><h3 style="margin:0">Minuto '+d.min+"'"+tags+'</h3>'+(md?'':'<b class="num">'+esc(M.hn)+' '+sc[0]+' - '+sc[1]+' '+esc(M.an)+'</b>')+'</div>';
  h+='<p style="margin:8px 0 4px">'+d.sit+'</p><div class="small" style="margin-bottom:10px">Te enfrentas a <b class="star">'+esc(main.n)+'</b> <span class="mut">('+POS[main.p]+', '+main.a+' años, valoración '+main.o+')</span>'+(d.dec?'. Si sale bien o mal, pesa el doble en tu nota y en el resultado.':'')+'</div>';
  h+='<div class="duel"><div>'+pitchSVG(M,d)+momentumBar(M,d);
  d.opts.forEach(function(o,i){var pr=duelP(o),rk=['bajo','medio','alto'][o.rk],op=S.pl[o.op];
   var mine=o.sk.map(function(id){return (SKNAME[id]||id)+' '+Math.round(skv(id));}).join(' · ');
   var his=oppVals(o).map(function(x){return x[0]+' '+x[1];}).join(' · ');
-  h+='<button class="opt" data-a="choose" data-i="'+i+'"><div class="rowb"><span>'+o.n+'</span><span class="num" style="color:'+(pr>0.6?'var(--good)':pr>0.4?'var(--gold)':'var(--bad)')+'">'+Math.round(pr*100)+'%</span></div>'+
+  var spTag=o.spTrait?'<span class="sp-tag">Rasgo · '+esc(o.spName)+(typeof TIERS!=='undefined'&&TIERS[o.spTier||0]?' ('+TIERS[o.spTier||0].n+')':'')+'</span>':'';
+  var chTag=(o.chain&&!d.chained)?'<span class="chain-tag">→ 2 fases</span>':'';
+  h+='<button class="opt'+(o.spTrait?' sptrait':'')+'" data-a="choose" data-i="'+i+'"><div class="rowb"><span>'+esc(o.n)+chTag+'</span><span class="num" style="color:'+(pr>0.6?'var(--good)':pr>0.4?'var(--gold)':'var(--bad)')+'">'+Math.round(pr*100)+'%</span></div>'+
+   (spTag?'<div style="margin:2px 0 3px">'+spTag+'</div>':'')+
    '<div class="small mut" style="font-family:var(--fb);font-weight:400">Riesgo '+rk+(o.shot?' · disparo':'')+' · Tú: '+mine+'<br>Contra '+esc(op.n)+' ('+op.p+'): '+his+'</div></button>';});
  h+='</div><div>'+oppCard(d)+'</div></div>';
  if(!md)M.decs.filter(function(x){return x.done>=0;}).forEach(function(x){h+='<div class="ev"><b class="num">'+x.min+"'</b><span>"+x.opts[x.done].n+': <b class="'+(x.ok?'good':'bad')+'">'+esc(x.res)+'</b></span></div>';});
@@ -566,26 +570,43 @@ function momentsCard(){
  var M=S.moments||[];
  return '<div class="card"><h3>Momentos de mi carrera</h3>'+(M.length?M.slice(0,15).map(function(x){return '<div class="ev"><b class="num" style="min-width:40px">T'+x.s+'</b>'+(icoMom(x)||'<span class="'+(x.k==='star'?'star':'bad')+'">'+(x.k==='star'?'★ ':'✖ ')+'</span>')+'<span>'+esc(x.t)+'</span></div>';}).join(''):'<p class="small mut">Tus debuts, goles decisivos, hat-tricks, títulos, penaltis y errores importantes aparecerán aquí.</p>')+'</div>';
 }
-/* ---------- partido visual: minicampo de la jugada y dominio ---------- */
+/* ---------- partido visual: minicampo táctico estilo retransmisión TV ---------- */
 var PITCH_X={POR:8,DEF:28,MED:52,DEL:76};
 function pitchSVG(M,d){
  var W=320,H=200,me=S.pl[S.me],P=POSD[S.pos],line=P.line,att=d.opts.filter(function(o){return o.ef==='att';}).length>=d.opts.length/2;
  var side=/I$/.test(S.pos)?-1:/D$/.test(S.pos)&&S.pos!=='MCD'?1:0;
  var x=att?{POR:20,DEF:62,MED:72,DEL:84}[line]:{POR:8,DEF:18,MED:32,DEL:45}[line],y=50+side*30+((hashStr(d.sit)%9)-4);
- if(d.z){x=clamp(d.z[0],6,94);y=clamp(d.z[1],10,90);}
- var mx=W*x/100,my=H*y/100,ox=clamp(mx+(att?28:-28),16,W-16),oy=clamp(my+(att?-8:8),16,H-16),main=S.pl[d.main],kit=clubColors(myClub());
- var tx=att?W-6:6,ty=H/2;
+ if(d.z){x=clamp(d.z[0],8,92);y=clamp(d.z[1],12,88);}
+ var mx=W*x/100,my=H*y/100,ox=clamp(mx+(att?30:-30),18,W-18),oy=clamp(my+(att?-10:10),18,H-18),main=S.pl[d.main],kit=clubColors(myClub());
+ var opp=typeof oppMatchColors==='function'?oppMatchColors(kit):{a:'#d32f2f',b:'#ffffff',st:0};
+ var tx=att?W-8:8,ty=H/2,u=++AVN,num=S.look&&S.look.num||10;
+ var cx=(mx+(att?tx:Math.max(18,mx-48)))/2,cy=(my+(att?ty:my))/2+(my<H/2?-14:14);
+ var tok=function(px,py,colA,colB,isMe,lbl){
+  var r=isMe?12:10.5,ang=isMe?(att?0:180):(att?180:0);
+  return '<g class="'+(isMe?'mepin':'')+'" transform="translate('+px.toFixed(1)+' '+py.toFixed(1)+')">'+
+   (isMe?'<circle r="'+(r+5)+'" fill="rgba(245,197,66,.16)" stroke="rgba(245,197,66,.75)" stroke-width="1.5"/>':'')+
+   '<ellipse cx="1.5" cy="3" rx="'+(r*1.05)+'" ry="'+(r*0.7)+'" fill="rgba(0,0,0,.38)"/>'+
+   '<g transform="rotate('+ang+')">'+
+   '<ellipse rx="'+(r*0.76)+'" ry="'+(r*1.05)+'" fill="'+colA+'" stroke="'+(isMe?'#f5c542':'#fff')+'" stroke-width="'+(isMe?2:1.4)+'"/>'+
+   '<circle cx="2.5" cy="0" r="'+(r*0.36)+'" fill="'+(isMe?(S.look&&S.look.skin||'#e6b48c'):'#e0b48a')+'"/>'+
+   '<path d="M 1.5 -'+(r*0.35)+' A '+(r*0.35)+' '+(r*0.35)+' 0 0 0 1.5 '+(r*0.35)+' Z" fill="'+(isMe?(S.look&&S.look.hairc||'#2b1d14'):'#231914')+'"/>'+
+   '</g>'+
+   '<text y="3.5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="'+(isMe?11:9.5)+'" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.75)" stroke-width="2.5" paint-order="stroke">'+esc(lbl)+'</text></g>';
+ };
  var h='<svg class="pitch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Jugada: tú contra '+esc(main.n)+(att?', atacando':', defendiendo')+'">'+
-  '<defs><pattern id="grass" width="40" height="'+H+'" patternUnits="userSpaceOnUse"><rect width="20" height="'+H+'" fill="#1f7a46"/><rect x="20" width="20" height="'+H+'" fill="#23884e"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>'+
-  (pitchBase()||'<rect width="'+W+'" height="'+H+'" rx="10" fill="url(#grass)"/>'+
-  '<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"><rect x="6" y="6" width="'+(W-12)+'" height="'+(H-12)+'"/><line x1="'+W/2+'" y1="6" x2="'+W/2+'" y2="'+(H-6)+'"/><circle cx="'+W/2+'" cy="'+H/2+'" r="24"/>'+
-  '<rect x="6" y="'+(H/2-40)+'" width="44" height="80"/><rect x="'+(W-50)+'" y="'+(H/2-40)+'" width="44" height="80"/><rect x="6" y="'+(H/2-16)+'" width="14" height="32"/><rect x="'+(W-20)+'" y="'+(H/2-16)+'" width="14" height="32"/></g>')+
-  '<line x1="'+mx+'" y1="'+my+'" x2="'+(att?tx:mx-40)+'" y2="'+(att?ty:my)+'" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)" opacity=".85"/>'+
-  '<g><circle cx="'+ox+'" cy="'+oy+'" r="11" fill="#e53935" stroke="#fff" stroke-width="2"/><text x="'+ox+'" y="'+(oy+4)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">'+esc(main.p)+'</text></g>'+
-  '<g class="mepin"><circle cx="'+mx+'" cy="'+my+'" r="13" fill="'+kit.a+'" stroke="#f5c542" stroke-width="3"/><text x="'+mx+'" y="'+(my+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+kit.b+'">'+(S.look&&S.look.num||10)+'</text></g>'+
-  '<circle cx="'+(mx+(att?10:-10))+'" cy="'+(my+11)+'" r="4.5" fill="#fff" stroke="#111"/>'+
-  '<text x="10" y="'+(H-12)+'" font-size="11" fill="rgba(255,255,255,.85)">'+(att?'Atacas →':'← Defiendes')+'</text>'+
-  '<text x="'+(W-10)+'" y="'+(H-12)+'" text-anchor="end" font-size="11" fill="rgba(255,255,255,.85)">Min '+d.min+"'</text></svg>";
+  '<defs><pattern id="gr'+u+'" width="40" height="'+H+'" patternUnits="userSpaceOnUse"><rect width="20" height="'+H+'" fill="#196d3b"/><rect x="20" width="20" height="'+H+'" fill="#1f7f46"/></pattern>'+
+  '<radialGradient id="vg'+u+'" cx="50%" cy="46%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050d1a" stop-opacity=".46"/></radialGradient>'+
+  '<marker id="ar'+u+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5c542"/></marker></defs>'+
+  '<rect width="'+W+'" height="'+H+'" rx="12" fill="url(#gr'+u+')"/><rect width="'+W+'" height="'+H+'" rx="12" fill="url(#vg'+u+')"/>'+
+  '<g fill="none" stroke="rgba(242,248,255,.78)" stroke-width="1.5"><rect x="10" y="10" width="'+(W-20)+'" height="'+(H-20)+'"/><line x1="'+W/2+'" y1="10" x2="'+W/2+'" y2="'+(H-10)+'"/><circle cx="'+W/2+'" cy="'+H/2+'" r="25"/><circle cx="'+W/2+'" cy="'+H/2+'" r="2" fill="#fff"/>'+
+  '<rect x="10" y="'+(H/2-42)+'" width="44" height="84"/><rect x="10" y="'+(H/2-19)+'" width="15" height="38"/><path d="M54 '+(H/2-16)+' A20 20 0 0 1 54 '+(H/2+16)+'"/>'+
+  '<rect x="'+(W-54)+'" y="'+(H/2-42)+'" width="44" height="84"/><rect x="'+(W-25)+'" y="'+(H/2-19)+'" width="15" height="38"/><path d="M'+(W-54)+' '+(H/2-16)+' A20 20 0 0 0 '+(W-54)+' '+(H/2+16)+'"/></g>'+
+  '<rect x="3" y="'+(H/2-18)+'" width="7" height="36" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.8"/><rect x="'+(W-10)+'" y="'+(H/2-18)+'" width="7" height="36" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.8"/>'+
+  '<path d="M'+mx.toFixed(1)+' '+my.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+(att?tx:Math.max(18,mx-48)).toFixed(1)+' '+(att?ty:my).toFixed(1)+'" fill="none" stroke="#f5c542" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ar'+u+')" opacity=".9"/>'+
+  tok(ox,oy,opp.a,opp.b,false,main.p)+tok(mx,my,kit.a,kit.b,true,String(num))+
+  '<ellipse cx="'+(mx+(att?12:-12)+1)+'" cy="'+(my+13)+'" rx="4.5" ry="2.5" fill="rgba(0,0,0,.4)"/><circle cx="'+(mx+(att?12:-12))+'" cy="'+(my+11)+'" r="4.5" fill="#fff" stroke="#141b2c" stroke-width="1.1"/><circle cx="'+(mx+(att?12:-12))+'" cy="'+(my+11)+'" r="1.5" fill="#141b2c"/>'+
+  '<rect x="10" y="'+(H-27)+'" width="86" height="18" rx="6" fill="rgba(6,12,24,.72)"/><text x="17" y="'+(H-14.5)+'" font-size="10.5" font-weight="700" fill="'+(att?'#2bd47d':'#ffb547')+'">'+(att?'ATACAS →':'← DEFIENDES')+'</text>'+
+  '<rect x="'+(W-64)+'" y="'+(H-27)+'" width="54" height="18" rx="6" fill="rgba(6,12,24,.72)"/><text x="'+(W-37)+'" y="'+(H-14.5)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f5c542">MIN '+d.min+"'</text></svg>";
  return h;
 }
 /* dominio: fuerza de los equipos y marcador en ese minuto */
@@ -626,10 +647,10 @@ function popHTML(){
  if(P.k==='dec'){
   var good=P.ok;
   return '<div class="modal" role="dialog" aria-modal="true" aria-label="Resultado de la jugada"><div class="card pop '+(good?'pgood':'pbad')+(P.gk?' pgoal':'')+'">'+
-   '<div class="pophead">'+(P.dec?'<span class="badge">JUGADA DECISIVA</span>':'<span class="small mut">Jugada · minuto '+P.min+"'</span>")+'</div>'+
+   '<div class="pophead">'+(P.phase===2?'<span class="badge chain-b">FASE 2</span> ':'')+(P.dec?'<span class="badge">JUGADA DECISIVA</span>':'<span class="small mut">Jugada · minuto '+P.min+"'</span>")+'</div>'+
    (P.gk?shout(P.gk):'<div class="popicon" aria-hidden="true">'+(good?POPI.ok:POPI.ko)+'</div>')+playAnimSVG(P)+
    '<h2>'+esc(P.res)+'</h2><p class="mut">Elegiste: <b>'+esc(P.n)+'</b> contra '+esc(P.opp)+'.</p>'+score()+
-   '<button class="go block" data-a="popclose" style="margin-top:14px">Seguir el partido</button></div></div>';
+   '<button class="go block'+(P.nextChain?' chain-cta':'')+'" data-a="popclose" style="margin-top:14px">'+(P.nextChain?'¡Continúa la jugada! (Fase 2) →':'Seguir el partido')+'</button></div></div>';
  }
  return '<div class="modal" role="dialog" aria-modal="true" aria-label="Resumen del partido"><div class="card pop">'+reportHTML(P.rep)+'<button class="go block" data-a="popclose" style="margin-top:12px">Cerrar</button></div></div>';
 }
