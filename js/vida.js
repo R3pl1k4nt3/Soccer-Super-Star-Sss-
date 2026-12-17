@@ -379,12 +379,12 @@ function lifeAgent(){
 function viewLife(){
  var s=subOf('life');
  return eventCard()+(s!=='team'&&S.bm?'<div class="card"><p style="margin:0">La directiva quiere reunirse contigo.</p><button class="go alt" data-a="sub" data-k="life" data-id="team" style="margin-top:8px">Ir a la reunión</button></div>':'')+
-  (s==='red'?lifeSocial():s==='agent'?lifeAgent():s==='pers'?lifePersonal():lifeTeam());
+  (s==='red'?lifeSocial():s==='agent'?lifeAgent():s==='pers'?lifePersonal():s==='sci'&&typeof lifeScientist==='function'?lifeScientist():lifeTeam());
 }
 
 /* ---------- vistas de Negocios ---------- */
 function bizSummary(){
- var k=ctr(),inv=bizIncome(),sp=sponsorIncome(),so=socialIncome(),com=Math.round(k.wage*agentCom()),cm=cmObj(),cmc=cm?cm.c:0,hc=homeCost(),net=k.wage+inv+sp+so-com-cmc-hc;
+ var k=ctr(),inv=bizIncome(),sp=sponsorIncome(),so=socialIncome()+(typeof petSocialIncome==='function'?petSocialIncome():0),com=Math.round(k.wage*agentCom()),cm=cmObj(),cmc=(cm?cm.c:0)+(typeof petCmCost==='function'?petCmCost():0),hc=homeCost(),net=k.wage+inv+sp+so-com-cmc-hc;
  var B=bizMig(),n=Object.keys(B).length,val=0;Object.keys(B).forEach(function(id){val+=bizSale(B[id]);});
  var h='<div class="card"><div class="rowb"><b>Balance fijo por semana</b><b class="'+(net>=0?'good':'bad')+' num">'+fmt(net)+'</b></div>'+
   '<div class="small mut" style="margin-top:6px">Salario '+fmt(k.wage)+' · patrocinios '+fmt(sp)+' · negocios '+fmt(inv)+' · redes '+fmt(so)+' · comisión del representante −'+fmt(com)+(cmc?' · community manager −'+fmt(cmc):'')+(hc?' · casa −'+fmt(hc):'')+'. Además cobras primas por partido, bonus de contrato, publicidad y premios.</div>'+

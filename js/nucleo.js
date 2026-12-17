@@ -133,7 +133,7 @@ function defCat(pos){var w=CATW[pos],b=0;for(var i=1;i<5;i++)if(w[i]>=w[b])b=i;r
 
 /* ---------- valor de habilidades del jugador ---------- */
 function need(l){return 8+3*l;}
-function skVal(k){var cap=capVal(k.id);return clamp(Math.min(k.base+(k.lvl-1)*5-k.pen+tb(k.id),cap)+gearB(k.id),1,cap>=99?99:98);}
+function skVal(k){var cap=capVal(k.id),sb=typeof sciSkillBonus==='function'?sciSkillBonus():0;return clamp(Math.min(k.base+(k.lvl-1)*5-k.pen+tb(k.id),cap)+gearB(k.id)+sb,1,sb>0?99:(cap>=99?99:98));}
 function skRaw(k){return Math.max(1,k.base+(k.lvl-1)*5-k.pen+tb(k.id));}
 function skv(id){var k=mySk(id);return k?skVal(k):30;}
 function mySk(id){for(var i=0;i<S.skills.length;i++)if(S.skills[i].id===id)return S.skills[i];return null;}

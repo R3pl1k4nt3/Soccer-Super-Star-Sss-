@@ -565,3 +565,43 @@ button.lnk{min-height:32px}
 .badge.late-b{background:#ff6b6b;color:#240808}
 .card.hl-chain{border-color:#2bd47d;box-shadow:0 0 0 2px rgba(43,212,125,.25),var(--sh)}
 .go.chain-cta{background:linear-gradient(135deg,#f5c542,#ff9d2e);color:#1d1400;font-weight:800}
+/* ---------- Tienda visual: taquilla, material ilustrado y servicios ---------- */
+.gear-locker{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.glock{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;padding:10px;border-radius:12px;background:rgba(12,20,36,.7);border:1px dashed var(--line2)}
+.glock.on{border-style:solid;background:linear-gradient(135deg,rgba(24,37,64,.9),rgba(14,22,40,.92))}
+.glock.on.g-med{border-color:rgba(56,189,248,.45)}
+.glock.on.g-pro{border-color:rgba(168,85,247,.5)}
+.glock.on.g-eli{border-color:rgba(245,197,66,.65);box-shadow:0 0 14px rgba(245,197,66,.12)}
+.glock-i{min-width:0}
+.gear-empty{opacity:.28;filter:grayscale(1)}
+.gear-svg,.srv-svg{display:block;flex:none;border-radius:14px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.38))}
+.gear-grid,.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px;margin-top:10px}
+.gcard,.scard{display:grid;grid-template-columns:68px 1fr;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);transition:border-color .15s,transform .12s}
+.scard{grid-template-columns:58px 1fr}
+.gcard:hover,.scard:hover{border-color:var(--mut)}
+.gcard.g-med{border-color:rgba(56,189,248,.38)}
+.gcard.g-pro{border-color:rgba(168,85,247,.46)}
+.gcard.g-eli{border-color:rgba(245,197,66,.65);background:linear-gradient(135deg,rgba(245,197,66,.1),var(--s2) 65%)}
+.gcard.eq,.scard.max{border-color:var(--acc);box-shadow:0 0 0 1px rgba(43,212,125,.25)}
+.gcard-b,.scard-b{min-width:0}
+.gcard-b .go,.scard-b .go{min-height:40px;font-size:16px;padding:6px 14px}
+.gpill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(148,163,184,.16);color:#cbd5e1;white-space:nowrap}
+.gpill.g-med{background:rgba(56,189,248,.18);color:#7dd3fc}
+.gpill.g-pro{background:rgba(168,85,247,.2);color:#d8b4fe}
+.gpill.g-eli{background:rgba(245,197,66,.22);color:#fde047}
+.spips{display:inline-flex;gap:4px;align-items:center}
+.spip{width:9px;height:9px;border-radius:50%;background:rgba(148,163,184,.25);border:1px solid rgba(148,163,184,.4)}
+.spip.on{background:var(--gold);border-color:#fde047;box-shadow:0 0 6px rgba(245,197,66,.5)}
+/* ---------- El Científico y controles antidopaje ---------- */
+.sci-head{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}
+@media (max-width:560px){.sci-head{grid-template-columns:1fr;justify-items:center;text-align:left}}
+.sci-port{display:block;border-radius:16px;border:1px solid rgba(56,189,248,.35);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.sci-meta{min-width:0;width:100%}
+.sci-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.pill-svg{display:block;flex:none;border-radius:14px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.sci-risk{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.sci-risk.good{background:rgba(43,212,125,.16);color:#3ddc84;border:1px solid rgba(43,212,125,.35)}
+.sci-risk.warn{background:rgba(245,197,66,.16);color:#fde047;border:1px solid rgba(245,197,66,.35)}
+.sci-risk.bad{background:rgba(255,107,107,.18);color:#ff8a8a;border:1px solid rgba(255,107,107,.45)}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.pbtns .go{flex:1 1 auto;min-height:40px;font-size:15px;padding:6px 10px}

@@ -312,20 +312,41 @@ function viewClub(){
 /* ---------- Tienda ---------- */
 function viewShop(){
  var gk=S.pos==='POR',slots=(gk?[['botas','Botas'],['guantes','Guantes'],['ropa','Ropa']]:[['botas','Botas'],['ropa','Ropa']]).concat(typeof PROTSLOTS!=='undefined'?PROTSLOTS:[]);
- var h='<div class="card"><h3>Tu material</h3>';
- slots.forEach(function(s){var g=S.gear[s[0]];h+='<div class="item"><div><b>'+s[1]+'</b><p>'+(g?esc(g.n)+' ('+g.gama+') · '+gearTxt(g):'Nada equipado')+'</p>'+(g?'<div class="bar big"><i style="width:'+(g.dur/g.max*100)+'%"></i></div><p>Le quedan '+g.dur+' partidos</p>':'')+'</div></div>';});
- var bs=bootSponsor();if(bs)h+='<div class="small" style="color:var(--gold)">Contrato con '+byId(BRANDS,bs).n+': solo puedes comprar botas de esa marca.</div>';
- h+='</div><div class="card wide"><h3>Material</h3><div class="cats" role="group" aria-label="Tipo de material">'+slots.map(function(s){return chip(UI.shop===s[0],'shop',s[0],s[1]);}).join('')+'</div>';
+ var h='<div class="card wide"><h3>Tu taquilla de material</h3><div class="gear-locker">';
+ slots.forEach(function(s){
+  var g=S.gear[s[0]],pct=g?Math.round(g.dur/g.max*100):0,barCls=pct<=25?'low':pct<=55?'':'en';
+  var gm=g&&typeof gearMeta==='function'?gearMeta(g.gama):null;
+  h+='<div class="glock'+(g?' on '+(gm?gm.cls:''):'')+'">'+
+   (g?gearImg(Object.assign({slot:s[0]},g),58):(typeof gearSlotEmptySVG==='function'?gearSlotEmptySVG(s[0],58):''))+
+   '<div class="glock-i"><div class="rowb"><b>'+s[1]+'</b>'+(g?'<span class="gpill '+(gm?gm.cls:'')+'">'+esc(g.gama)+'</span>':'<span class="small mut">Vacío</span>')+'</div>'+
+   '<div class="small '+(g?'':'mut')+'">'+(g?esc(g.n):'Sin equipar')+'</div>'+
+   (g?'<div class="small good">'+gearTxt(g)+'</div><div class="bar big '+barCls+'"><i style="width:'+pct+'%"></i></div><div class="small mut">'+g.dur+' / '+g.max+' partidos</div>':'')+
+   '</div></div>';
+ });
+ h+='</div>';
+ var bs=bootSponsor();if(bs)h+='<div class="small" style="color:var(--gold);margin-top:10px">Contrato con '+byId(BRANDS,bs).n+': solo puedes comprar botas de esa marca.</div>';
+ h+='</div><div class="card wide"><h3>Catálogo de material</h3><div class="cats" role="group" aria-label="Tipo de material">'+slots.map(function(s){return chip(UI.shop===s[0],'shop',s[0],s[1]);}).join('')+'</div>';
  var cat=gearCatalog().filter(function(g){return g.slot===UI.shop;});
  var types=[];cat.forEach(function(g){if(types.indexOf(g.type)<0)types.push(g.type);});
  if(types.length>1){if(types.indexOf(UI.stype)<0)UI.stype=types[0];h+='<div class="cats">'+types.map(function(t){var g=cat.filter(function(x){return x.type===t;})[0];return chip(UI.stype===t,'stype',t,g.sk.map(function(id){return SKNAME[id];}).join(' + '));}).join('')+'</div>';cat=cat.filter(function(g){return g.type===UI.stype;});}
  cat.sort(function(a,b){return a.c-b.c;});
- h+='<div>';
- cat.forEach(function(g){var b=byId(BRANDS,g.brand),lock=g.slot==='botas'&&bs&&g.brand!==bs;
-  h+='<div class="item">'+gearImg(g)+'<div><b>'+esc(g.n)+'</b> <span class="lv">'+g.gama+' · '+'★'.repeat(b.tier)+'</span><p>'+gearTxt(g)+' · dura '+g.dur+' partidos</p></div><button class="go '+(S.money>=g.c&&!lock?'':'dis')+'" data-a="gear" data-id="'+g.id+'">'+fmt(g.c)+'</button></div>';});
- h+='</div><div class="card"><h3>Servicios</h3>';
- SHOP.forEach(function(s){var l=itemLvl(s.id);h+='<div class="item"><div><b>'+s.n+' <span class="lv">Nv '+l+'/3</span></b><p>'+s.d+'</p></div>'+(l>=3?'<span class="good">Máximo</span>':'<button class="go '+(S.money>=s.c[l]?'':'dis')+'" data-a="buy" data-id="'+s.id+'">'+fmt(s.c[l])+'</button>')+'</div>';});
- return h+'</div>';
+ h+='<div class="gear-grid">';
+ cat.forEach(function(g){
+  var b=byId(BRANDS,g.brand),lock=g.slot==='botas'&&bs&&g.brand!==bs;
+  var eq=S.gear[g.slot]&&S.gear[g.slot].id===g.id,gm=typeof gearMeta==='function'?gearMeta(g.gama):null;
+  h+='<div class="gcard '+(gm?gm.cls:'')+(eq?' eq':'')+'">'+gearImg(g,68)+'<div class="gcard-b"><div class="rowb"><b>'+esc(g.n)+'</b><span class="gpill '+(gm?gm.cls:'')+'">'+g.gama+'</span></div>'+
+   '<div class="small mut">'+'★'.repeat(b.tier)+' · dura '+g.dur+' partidos</div>'+
+   '<div class="small good" style="margin:4px 0 8px">'+gearTxt(g)+'</div>'+
+   (eq?'<span class="good small"><b>✓ Equipado ahora</b></span>':'<button class="go '+(S.money>=g.c&&!lock?'':'dis')+'" data-a="gear" data-id="'+g.id+'">'+fmt(g.c)+'</button>')+
+   '</div></div>';
+ });
+ h+='</div></div><div class="card wide"><h3>Servicios y equipo personal</h3><div class="srv-grid">';
+ SHOP.forEach(function(s){
+  var l=itemLvl(s.id);
+  var pips='';for(var p=1;p<=3;p++)pips+='<span class="spip'+(p<=l?' on':'')+'"></span>';
+  h+='<div class="scard'+(l>=3?' max':'')+'">'+(typeof serviceSVG==='function'?serviceSVG(s.id,l,58):'')+'<div class="scard-b"><div class="rowb"><b>'+s.n+'</b><span class="spips" aria-label="Nivel '+l+' de 3">'+pips+'</span></div><p class="small mut" style="margin:3px 0 8px">'+s.d+'</p>'+(l>=3?'<span class="good small"><b>✓ Nivel máximo</b></span>':'<button class="go '+(S.money>=s.c[l]?'':'dis')+'" data-a="buy" data-id="'+s.id+'">Subir · '+fmt(s.c[l])+'</button>')+'</div></div>';
+ });
+ return h+'</div></div>';
 }
 
 /* ---------- Carrera ---------- */
@@ -545,7 +566,7 @@ function iosHint(){if(!isIOS()||isStandalone())return '';
 function menuHTML(){
  if(!UI.booted)return '<div class="setup"><div class="setup-in"><p class="mut">Cargando partidas…</p></div></div>';
  var m=metaAll(),h='<div class="setup"><div class="setup-in">'+
-  '<div class="hero"'+heroBg()+'>'+(logoPlus(44)||'<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z" fill="currentColor"/></svg>')+'<div><h1>Estrella del Balón</h1><p class="mut" style="margin:4px 0 0">Tu carrera de futbolista, de la cantera al Balón de Oro.</p></div></div>'+
+  '<div class="hero"'+heroBg()+'>'+(logoPlus(44)||'<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z" fill="currentColor"/></svg>')+'<div><h1>Estrella del Balón</h1><p class="mut" style="margin:4px 0 0">Tu carrera de futbolista, de la cantera al Balón de Oro.</p><span class="gpill g-eli" style="margin-top:8px">Creado por Txiki</span></div></div>'+
   '<section class="card"><h3>Partidas</h3><div class="slots">';
  for(var i=1;i<=NSLOTS;i++){var s=m[i];
   if(!s){h+='<div class="slot empty"><div class="slotbody"><b>Hueco '+i+'</b><span class="mut small">Vacío</span></div><button class="go" data-a="newslot" data-id="'+i+'">Nueva carrera</button></div>';continue;}
@@ -633,6 +654,7 @@ function limitChart(pos,tp,ts){
 function popHTML(){
  var P=UI.pop;if(!P)return '';
  if(P.k==='gate'||P.k==='ad'||P.k==='buy')return monetPop(P);
+ if(P.k==='dope'&&typeof dopePopHTML==='function')return dopePopHTML(P);
  if(P.k==='month')return monthPopHTML(P)||(UI.pop=null,'');
  if(P.k==='s3donly')return '<div class="modal" role="dialog" aria-modal="true"><div class="card pop"><h2>'+esc(P.t||'')+'</h2><button class="go block" data-a="popclose" style="margin-top:12px">Seguir</button></div></div>';
  var score=function(){return '<div class="popscore"><span>'+esc(P.hn)+'</span><b class="num">'+P.scNow[0]+' - '+P.scNow[1]+'</b><span>'+esc(P.an)+'</span></div>';};

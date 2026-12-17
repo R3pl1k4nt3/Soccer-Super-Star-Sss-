@@ -85,12 +85,12 @@ function crestModular(c,size){
   prin+'<g clip-path="url(#'+id+')">'+(dk?gInner(dk,map):'')+'</g>'+(ek?gInner(ek,map):'')+rest+'</svg>';
 }
 /* imagen de una pieza de material de la tienda */
-function gearImg(g){
- if(!gfxOn())return '';var b=byId(BRANDS,g.brand),tipo=g.slot==='ropa'?g.n.replace(' '+b.n,''):g.n.replace((g.slot==='guantes'?'Guantes ':'')+b.n+' ','');
+function gearImg(g,size){
+ if(!gfxOn())return typeof gearSVG==='function'?gearSVG(g,size||64):'';var b=byId(BRANDS,g.brand),tipo=g.slot==='ropa'?g.n.replace(' '+b.n,''):g.n.replace((g.slot==='guantes'?'Guantes ':'')+b.n+' ','');
  var k='material/'+(g.slot==='botas'?'bota':g.slot==='guantes'?'guantes':'ropa')+'-'+slugify(b.n)+'-'+slugify(tipo)+'-'+slugify(g.gama),src=GFX.img[k];
  if(src)return '<img class="gearimg" src="'+esc(src)+'" alt="" loading="lazy">';
  if(GFX.svg[k])return '<span class="gearimg">'+GFX.svg[k]+'</span>';
- return '';
+ return typeof gearSVG==='function'?gearSVG(g,size||64):'';
 }
 /* iconos de navegación */
 var NAVICO={home:'inicio',match:'partido',player:'jugador',career:'carrera',life:'vida'};

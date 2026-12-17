@@ -115,7 +115,7 @@ function pskillNow(p,id,min,fm){return Math.round(clamp(pskill(p,id)*tiredF(p,id
 function duelP(o){
  var mine=skAvg(o.sk),p=S.pl[o.op],theirs=o.ok.reduce(function(s,id){return s+pskillNow(p,id,o.min,o.fm);},0)/o.ok.length;
  var base=[0.72,0.55,0.4][o.rk],spB=o.spTrait?[0.04,0.07,0.10,0.14][o.spTier||0]:0;
- return clamp(base+(mine-theirs)/50+(S.rel.coach-50)*0.001+(S.moral-50)*0.002-(S.energy<30?0.08:0)+traitDec(o)+spB+(o.dec?tx('big'):0)+diff().p+(isCaptain()?0.02:0)-(S.match&&S.match.toc?0.07:0)-(typeof downDuel==='function'?downDuel(o.min):0),0.05,0.95);
+ return clamp(base+(mine-theirs)/50+(S.rel.coach-50)*0.001+(S.moral-50)*0.002-(S.energy<30?0.08:0)+traitDec(o)+spB+(typeof sciDuelBonus==='function'?sciDuelBonus():0)+(o.dec?tx('big'):0)+diff().p+(isCaptain()?0.02:0)-(S.match&&S.match.toc?0.07:0)-(typeof downDuel==='function'?downDuel(o.min):0),0.05,0.95);
 }
 function oppVals(o){var p=S.pl[o.op];return o.ok.map(function(id){return [SKNAME[id]||id,pskillNow(p,id,o.min,o.fm)];});}
 
@@ -249,7 +249,7 @@ function finishMatch(M){
  if(pos==='POR'&&mins>0){saves=poisson(2.6*Math.exp((O.str-T.str)/50))+(M.dgc||0);}
  var r=0;
  if(mins>0){
-  r=(M.toc?-0.3:0)+6+(ov-O.str)*0.015+(gf>gc?0.4:gf<gc?-0.4:0)+norm()*0.6+S.bono*0.008+(S.rel.team-50)*0.003+(S.moral-50)*0.006+tx('rate')+clamp(M.dr*0.35,-0.9,0.9)-(S.energy<30?0.6:0)+(M.imp>1.5?tx('big')*3:0)+(M.imp<=1.2?tx('small'):0);
+  r=(M.toc?-0.3:0)+6+(ov-O.str)*0.015+(gf>gc?0.4:gf<gc?-0.4:0)+norm()*0.6+S.bono*0.008+(S.rel.team-50)*0.003+(S.moral-50)*0.006+tx('rate')+(typeof sciRateBonus==='function'?sciRateBonus():0)+clamp(M.dr*0.35,-0.9,0.9)-(S.energy<30?0.6:0)+(M.imp>1.5?tx('big')*3:0)+(M.imp<=1.2?tx('small'):0);
   if(pos==='POR')r+=saves*0.18-gc*0.22+(gc===0?0.7:0);
   else{r+=g*1.0+asi*0.5;if(P.df)r+=(gc===0?0.6:-0.15*gc);else if(P.line==='MED'&&gf>gc)r+=0.1;}
   r+=formF()*0.12;if(M.red)r-=1.5;
@@ -296,7 +296,7 @@ function finishMatch(M){
  else{S.fol=Math.round(S.fol*1.001);if(M.role==='banquillo')moral(-2);}
  /* energía, lesiones y desgaste del material */
  var inj=0;
- S.energy=Math.max(0,S.energy-(mins+(typeof downMins==='function'?downMins(M)*0.6:0))/90*22*(1+tx('drain'))*(1-gearFx('drain'))*(M.toc?1.3:1));
+ S.energy=Math.max(0,S.energy-(mins+(typeof downMins==='function'?downMins(M)*0.6:0))/90*22*(1+tx('drain'))*(1-gearFx('drain'))*(1-(typeof sciDrainFactor==='function'?sciDrainFactor():0))*(M.toc?1.3:1));
  if(mins>0){var pi=(S.energy<35?0.07:0.02)*(mins/90)*(1-0.3*itemLvl('physio'))*(1+tx('inj'))*(1-gearFx('inj'));
   if(Math.random()<pi){inj=2+Math.floor(Math.random()*4);if(itemLvl('physio'))inj=Math.max(2,inj-itemLvl('physio'));if(itemLvl('crio')>=2)inj=Math.max(2,inj-1);S.injured=inj;S.injDec=null;logm('Te lesionas. Baja de '+(inj-1)+' semana(s).');}
   /* jugar tocado: riesgo de recaída */
@@ -314,6 +314,7 @@ function finishMatch(M){
  var rep={home:H.n,away:A.n,gh:gh,ga:ga,pw:pw,role:M.role,mins:mins,r:r,g:g,a:asi,saves:saves,gains:gains,pts:pts,bonus:bonus,medals:medals,evs:evs,inj:inj,comp:comp,decs:decs,imp:M.imp,nat:nat,win:gf>gc||(pw===side),lose:gf<gc||(pw&&pw!==side),gf:gf,gc:gc,red:M.red||0};
  cardsAfter(M,rep);
  rep.moments=checkMoments(M,rep);
+ if(typeof sciAfterMatch==='function')sciAfterMatch(M,rep);
  return rep;
 }
 
@@ -432,9 +433,10 @@ function windowOpen(){var j=janStart();return S.slot<=4||(S.slot>=j&&S.slot<j+4)
 function weekly(rep){
  var inc=S.contract.wage,out=0;
  inc+=bizIncome();
- inc+=sponsorIncome();inc+=socialIncome();
+ inc+=sponsorIncome();inc+=socialIncome();if(typeof petSocialIncome==='function')inc+=petSocialIncome();
  out+=Math.round(S.contract.wage*agentCom());
  if(S.cm)out+=byId(CMS,S.cm).c;
+ if(typeof petCmCost==='function')out+=petCmCost();
  S.money+=inc-out+(rep?rep.bonus:0);
  if(rep){rep.income=inc+rep.bonus;rep.costs=out;}
  if(batch)batch.money+=inc-out+(rep?rep.bonus:0);
@@ -447,7 +449,7 @@ function weekly(rep){
  moral((50-S.moral)*0.05);
  S.acts=2;S.post=0;S.wk=(S.wk||0)+1;S.weekTrain=0;if(typeof polemWeek==='function')polemWeek();
  if(!S.event&&Math.random()<0.25)newEvent();
- boardWeekly();newsWeekly(rep);captainWeekly(rep);lifeWeekly();
+ boardWeekly();newsWeekly(rep);captainWeekly(rep);lifeWeekly();if(typeof sciWeekly==='function')sciWeekly();
 }
 function playN(n){
  if(S.summary||S.retired||S.match)return;
@@ -503,6 +505,7 @@ function endSeason(){
  if(S.contract.years<=0){sm.free=S.clubs[me.c].n;S.freePending=1;logm('Se acaba tu contrato con '+S.clubs[me.c].n+'. Quedas libre.');}
  S.renewDue=S.contract.years===1?1:0;S.neg=null;S.bm=null;
  sponsorSeason();
+ if(typeof persSeason==='function')persSeason();
  S.season++;
  startSeason();
  S.energy=100;S.injured=0;

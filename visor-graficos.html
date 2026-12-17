@@ -6,7 +6,7 @@
 <title>Estrella del Balón · Visor de Gráficos y Animaciones</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js"}}</script>
-<link rel="stylesheet" href="css/estilo.css?v=20261217c">
+<link rel="stylesheet" href="css/estilo.css?v=20261217g">
 <style>
  body{overflow:auto}
  .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px;display:grid;gap:18px}
@@ -144,15 +144,46 @@
   <h3>Paso 4 · Escudos heráldicos generados</h3>
   <div id="boxCrests" class="crests"></div>
  </section>
+
+ <!-- Paso 5: Material y Servicios -->
+ <section class="card">
+  <h3>Paso 5 · Material deportivo y Servicios (ilustraciones SVG por marca y gama)</h3>
+  <h4 style="margin:6px 0 8px;color:var(--gold)">Botas, guantes, ropa y protecciones</h4>
+  <div id="boxGear" class="gear-grid" style="margin-bottom:16px"></div>
+  <h4 style="margin:6px 0 8px;color:var(--acc)">Servicios de rendimiento y recuperación</h4>
+  <div id="boxSrv" class="srv-grid"></div>
+ </section>
+
+ <!-- Paso 6: El Científico y Pastillas -->
+ <section class="card">
+  <h3>Paso 6 · El Científico (Dr. Víctor Kovač) y Pastillas de rendimiento</h3>
+  <div id="boxSci"></div>
+ </section>
+
+ <!-- Paso 7: Vida Personal -->
+ <section class="card">
+  <h3>Paso 7 · Vida Personal (Viviendas en propiedad, Garaje, Mascotas y Pareja)</h3>
+  <h4 style="margin:6px 0 8px;color:var(--gold)">Pareja ilustrada con relación</h4>
+  <div id="boxPartner" style="margin-bottom:16px"></div>
+  <h4 style="margin:6px 0 8px;color:var(--acc)">Viviendas (alquiler o compra en propiedad)</h4>
+  <div id="boxHouses" class="gear-grid" style="margin-bottom:16px"></div>
+  <h4 style="margin:6px 0 8px;color:var(--gold)">Garaje ilustrado</h4>
+  <div id="boxCars" class="gear-grid" style="margin-bottom:16px"></div>
+  <h4 style="margin:6px 0 8px;color:var(--acc)">Mascotas adoptables (6 perros con Beagle, 4 gatos y 4 pájaros + CM de mascotas)</h4>
+  <div id="boxPets" class="gear-grid"></div>
+ </section>
 </div>
 
-<script src="js/nucleo.js?v=20261217c"></script>
+<script src="js/nucleo.js?v=20261217f"></script>
 <script src="js/aspecto.js?v=20261217c"></script>
 <script src="js/avatar.js?v=20261217c"></script>
 <script src="js/escudos.js?v=20261217c"></script>
 <script src="js/jugadas.js?v=20261217c"></script>
 <script src="js/balonparado.js?v=20261217c"></script>
 <script src="js/animaciones.js?v=20261217d"></script>
+<script src="js/objetos.js?v=20261217e"></script>
+<script src="js/cientifico.js?v=20261217f"></script>
+<script src="js/personal.js?v=20261217h"></script>
 <script>
  var UI={animSeen:''},S=null;
 </script>
@@ -263,7 +294,85 @@
   catch(ex2){err.textContent='Error en escena '+k+': '+(ex2?.message||ex2);err.classList.add('on');}
  });
 
+ function renderGearShowcase(){
+  const items=[
+   {slot:'botas',brand:'tri',type:'vel',n:'Tribanda Velocidad',gama:'Élite',meta:'Ace +6 · Vel +6 · 53 part.'},
+   {slot:'botas',brand:'arco',type:'tiro',n:'Arco Precisión',gama:'Élite',meta:'Tir +6 · Fin +6 · 53 part.'},
+   {slot:'botas',brand:'fel',type:'ctl',n:'Felino Control',gama:'Pro',meta:'Ctl +3 · Reg +3 · 46 part.'},
+   {slot:'botas',brand:'kai',type:'pase',n:'Kaizen Pase',gama:'Media',meta:'Pas +2 · Pal +2 · 36 part.'},
+   {slot:'botas',brand:'leo',type:'agarre',n:'Leona Agarre',gama:'Básica',meta:'Ent +1 · Fue +1 · 27 part.'},
+   {slot:'guantes',brand:'nor',type:'agarre',n:'Guantes Nordika Agarre',gama:'Pro',meta:'Cap +3 · Ref +3 · 44 part.'},
+   {slot:'ropa',brand:'tri',type:'compr',n:'Compresión Tribanda',gama:'Élite',meta:'Res +4 · Agi +4 · 45 part.'},
+   {slot:'espin',brand:'fel',type:'espin',n:'Espinilleras Felino',gama:'Pro',meta:'Lesiones −28% · 46 part.'},
+   {slot:'tob',brand:'kai',type:'tob',n:'Tobilleras Kaizen',gama:'Media',meta:'Lesiones −10% · Agi +1'},
+   {slot:'med',brand:'tri',type:'med',n:'Medias Compresión Tribanda',gama:'Élite',meta:'Cansancio −20% · 51 part.'},
+   {slot:'pla',brand:'fel',type:'pla',n:'Plantillas a medida Felino',gama:'Pro',meta:'Ace +2 · Vel +2 · 46 part.'},
+   {slot:'gps',brand:'tri',type:'gps',n:'Chaleco GPS Tribanda',gama:'Élite',meta:'+2,0 puntos/partido · 51 part.'}
+  ];
+  document.getElementById('boxGear').innerHTML=items.map(g=>{
+   const gm=gearMeta(g.gama);
+   return '<div class="gcard '+gm.cls+'">'+gearSVG(g,68)+'<div class="gcard-b"><div class="rowb"><b>'+g.n+'</b><span class="gpill '+gm.cls+'">'+g.gama+'</span></div><div class="small good" style="margin-top:4px">'+g.meta+'</div></div></div>';
+  }).join('');
+  const srvs=[
+   {id:'coach',n:'Entrenador personal',lvl:3,d:'+1 punto de habilidad por partido y nivel'},
+   {id:'nutri',n:'Nutricionista',lvl:2,d:'+4 de energía semanal por nivel'},
+   {id:'physio',n:'Fisioterapeuta',lvl:2,d:'Menos lesiones y más cortas'},
+   {id:'psico',n:'Psicólogo deportivo',lvl:1,d:'+1 medalla en partidos con nota 7+'},
+   {id:'crio',n:'Crioterapia',lvl:3,d:'+3 energía semanal · lesiones −1 semana'},
+   {id:'chef',n:'Cocinero personal',lvl:1,d:'+2 energía y moral cada semana'}
+  ];
+  document.getElementById('boxSrv').innerHTML=srvs.map(s=>{
+   let pips='';for(let p=1;p<=3;p++)pips+='<span class="spip'+(p<=s.lvl?' on':'')+'"></span>';
+   return '<div class="scard'+(s.lvl>=3?' max':'')+'">'+serviceSVG(s.id,s.lvl,58)+'<div class="scard-b"><div class="rowb"><b>'+s.n+'</b><span class="spips">'+pips+'</span></div><p class="small mut" style="margin:4px 0 0">'+s.d+'</p></div></div>';
+  }).join('');
+ }
+
+ function renderSciShowcase(){
+  const pills=[
+   {tier:0,n:'Microdosis Bio-Pure',sub:'Estimulante ligero de rápida eliminación',skB:4,duelB:4,drainF:16,dur:4,risk:0.14,cost:'18.000 €'},
+   {tier:1,n:'Compuesto Apex-9',sub:'Potenciador neuromuscular de alto rendimiento',skB:7,duelB:8,drainF:30,dur:5,risk:0.34,cost:'38.000 €'},
+   {tier:2,n:'Suero Experimental VX',sub:'Fórmula clandestina de élite · subidón extremo',skB:12,duelB:14,drainF:46,dur:6,risk:0.58,cost:'68.000 €'}
+  ];
+  document.getElementById('boxSci').innerHTML=
+   '<div class="sci-head" style="margin-bottom:14px">'+sciPortraitSVG(112,68)+'<div class="sci-meta">'+
+   '<div class="rowb" style="flex-wrap:wrap"><b style="font-size:22px;font-family:var(--fd)">'+SCI_NAME+'</b><span class="gpill g-pro">Cliente habitual · Confianza 68/100</span></div>'+
+   '<p class="small mut" style="margin:4px 0 8px">«He preparado tres lotes ajustados a tu nivel y a Primera División. Recuerda: el efecto y el rastro en controles antidopaje duran los mismos partidos.»</p>'+
+   '<div class="bar big en"><i style="width:68%"></i></div></div></div>'+
+   '<div class="sci-pills">'+pills.map(p=>
+    '<div class="gcard '+(p.tier===2?'g-eli':p.tier===1?'g-pro':'g-med')+'">'+pillSVG(p.tier,64)+'<div class="gcard-b">'+
+    '<div class="rowb"><b>'+p.n+'</b>'+sciRiskBadge(p.risk)+'</div>'+
+    '<div class="small mut">'+p.sub+'</div>'+
+    '<div class="small good" style="margin:4px 0">+'+p.skB+' habilidades · +'+p.duelB+'% duelos · cansancio −'+p.drainF+'% · dura <b>'+p.dur+' part.</b></div>'+
+    '<div class="small" style="color:var(--gold)"><b>Coste estimado: '+p.cost+'</b></div></div></div>'
+   ).join('')+'</div>';
+ }
+
+ function renderPersonalShowcase(){
+  const pLook={skin:'#e9b896',hairc:'#4a2c18',eyec:'#2d7a4c',top:'#db2777',longH:1};
+  document.getElementById('boxPartner').innerHTML=
+   '<div class="sci-head">'+partnerSVG(pLook,108,82)+'<div class="sci-meta">'+
+   '<div class="rowb" style="flex-wrap:wrap"><b style="font-size:22px;font-family:var(--fd)">Sofía</b><span class="gpill g-eli">Matrimonio · T4</span></div>'+
+   '<p class="small mut" style="margin:3px 0 6px">Arquitecta · 1 hijo. Relación alta: +0,8 moral y +1 energía cada semana.</p>'+
+   '<div class="rowb small"><span>Relación</span><b class="num good">82 / 100</b></div>'+
+   '<div class="bar big en"><i style="width:82%"></i></div></div></div>';
+  document.getElementById('boxHouses').innerHTML=HOUSES.map(x=>{
+   const tm=persTierMeta(x.tier);
+   return '<div class="gcard '+tm.cls+'">'+houseSVG(x.id,70)+'<div class="gcard-b"><div class="rowb"><b>'+x.n+'</b>'+(x.buy?'<span class="gpill '+tm.cls+'">'+fmt(x.buy)+'</span>':'<span class="gpill g-bas">Gratis</span>')+'</div><div class="small mut">'+x.d+'</div><div class="small good" style="margin-top:4px">'+(x.m?'Moral +'+ds(x.m)+'/s':'')+(x.en?(x.m?' · ':'')+'Energía +'+x.en+'/s':'')+'</div></div></div>';
+  }).join('');
+  document.getElementById('boxCars').innerHTML=CARS.map(x=>{
+   const tm=persTierMeta(x.tier);
+   return '<div class="gcard '+tm.cls+'">'+carSVG(x.id,x.col,74)+'<div class="gcard-b"><div class="rowb"><b>'+x.n+'</b><span class="gpill '+tm.cls+'">'+fmt(x.c)+'</span></div><div class="small mut">'+x.d+'</div><div class="small good" style="margin-top:4px">'+(x.f?'Seguidores +'+ds(x.f*100)+'% · ':'')+'Moral +'+x.m+'</div></div></div>';
+  }).join('');
+  document.getElementById('boxPets').innerHTML=PETS.map(p=>{
+   const tm=persTierMeta(p.tier);
+   return '<div class="gcard '+tm.cls+'">'+petSVG(p.id,66)+'<div class="gcard-b"><div class="rowb"><b>'+p.n+'</b><span class="gpill '+tm.cls+'">'+fmt(p.c)+'</span></div><div class="small mut">'+p.d+'</div><div class="small good" style="margin-top:4px">Moral +'+ds(p.m)+'/s · seguidores +'+ds(p.f*100)+'%</div></div></div>';
+  }).join('');
+ }
+
  renderCrests();
+ renderGearShowcase();
+ renderSciShowcase();
+ renderPersonalShowcase();
  refresh2DAndArt();
 </script>
 </body>

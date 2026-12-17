@@ -4,7 +4,7 @@
 var SUBS={
  player:[['train','Entreno'],['shop','Material'],['look','Aspecto']],
  career:[['club','Club'],['comp','Competiciones'],['hist','Trayectoria'],['hitos','Hitos']],
- life:[['team','Equipo'],['red','Redes y publicidad'],['pers','Vida personal'],['agent','Representante']],
+ life:[['team','Equipo'],['red','Redes y publicidad'],['pers','Vida personal'],['agent','Representante'],['sci','Científico']],
  biz:[['res','Resumen'],['spon','Patrocinios'],['emp','Empresas']]
 };
 /* pestañas antiguas (partidas guardadas) → pestaña y sección nuevas */
@@ -45,6 +45,8 @@ function pendingItems(){
  if(S.sofs.length)p.push({t:S.sofs.length+(S.sofs.length>1?' marcas quieren':' marca quiere')+' patrocinarte.',go:'biz',sub:'spon',btn:'Ver propuestas'});
  if((S.ads||[]).length)p.push({t:S.ads.length+(S.ads.length>1?' campañas de publicidad esperan':' campaña de publicidad espera')+' tu respuesta.',go:'life',sub:'red',btn:'Ver campañas'});
  if(S.pol)p.push({k:'hl',t:POLEM[S.pol.k].t+': decide cómo responder.',go:'life',sub:'red',btn:'Responder'});
+ if(S.sci&&S.sci.offer)p.push({k:'hl',t:'Mensaje privado del '+SCI_NAME+': te propone un lote nuevo.',go:'life',sub:'sci',btn:'Ver propuesta'});
+ if(typeof sciActive==='function'&&sciActive()){var sa=sciActive();p.push({t:'Compuesto activo ('+sa.n+'): +'+sa.skB+' hab. · quedan '+sa.left+' partido(s) de efecto y rastro.',go:'life',sub:'sci',btn:'Ver estado'});}
  if(!S.post)p.push({k:'hl',t:'Aún no has hecho la colaboración pagada en redes de esta semana: cobrarías '+fmt(postValue())+'. Si no publicas antes de jugar, la pierdes.',go:'life',sub:'red',btn:'Ir a redes'});
  S.spons.forEach(function(s){if(s.done<s.posts&&s.wk!==S.slot)p.push({k:'hl',t:byId(BRANDS,s.id).n+': aún no has hecho la publicación de esta semana (llevas '+s.done+'/'+s.posts+' este mes; si no llegas, la marca te avisa y puede rescindir).',go:'life',sub:'red',btn:'Ir a redes'});});
  var free=ACTS.filter(function(a){return actState(a).ok;}).length;
