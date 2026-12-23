@@ -17,6 +17,14 @@ Los scripts comparten el ámbito global y se cargan en este orden: datos → nú
 - **Estado de interfaz** que no se guarda: `UI` (competición elegida, pestañas internas, plantilla abierta).
 - **Versionado:** `S.v` y la clave de `localStorage` cambian cuando el formato es incompatible. La versión actual es la 5; las partidas anteriores no se cargan.
 
+## Animaciones 3D
+
+`js3d/gestos.js` guarda cada gesto como una lista de posturas en ángulos del cuerpo y, al cargar los maniquíes, lo convierte en un `AnimationClip` para los dos esqueletos. No añade modelos que descargar.
+
+- El pie de apoyo se clava con cinemática inversa y ningún pie atraviesa el césped.
+- Cada gesto sabe en qué segundo y en qué punto toca el balón. En `js3d/escena.js`, `golpea()` coloca al jugador para que coincidan y `vuela()` elige la parada del portero según adónde va el balón.
+- Para retocar un gesto se cambian los números de su lista. Si cambia el momento del contacto, basta con ajustar `contacto`.
+
 ## Modelo de datos
 
 | Campo | Contenido |
