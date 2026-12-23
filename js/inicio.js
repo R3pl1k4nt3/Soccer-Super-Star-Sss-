@@ -123,11 +123,11 @@ function viewHome(){
  h+='<div class="card"><h3>Pendiente</h3>'+(P.length?P.map(function(x){return '<div class="item"><div><p style="margin:0;color:var(--'+(x.k==='bad'?'bad':x.k==='hl'?'gold':'txt')+')">'+x.t+'</p></div>'+(x.go?'<button class="go alt" data-a="go" data-id="'+x.go+'"'+(x.sub?' data-k="'+x.sub+'"':'')+'>'+x.btn+'</button>':x.a?'<button class="go alt" data-a="'+x.a+'">'+x.btn+'</button>':'<span></span>')+'</div>';}).join(''):'<p class="small mut">Todo al día.</p>')+'</div>';
  /* novedades */
  h+='<div class="card"><div class="rowb"><h3 style="margin:0">Novedades'+(un?' <span class="badge">'+un+' nuevas</span>':'')+'</h3>'+(un?'<button class="chip" data-a="seen">Marcar leídas</button>':'')+'</div>';
- S.log.slice(0,8).forEach(function(l,i){h+='<div class="ev'+(i<un?' new':'')+'"><b style="min-width:74px;font-size:13px">'+l.t+'</b><span>'+esc(l.m)+'</span></div>';});
+ S.log.slice(0,30).forEach(function(l,i){h+='<div class="ev'+(i<un?' new':'')+(i>7?' mas" hidden>':'">')+'<b style="min-width:74px;font-size:13px">'+l.t+'</b><span>'+esc(l.m)+'</span></div>';});
  h+='<button class="lnk small" data-a="go" data-id="career" data-k="hist" style="margin-top:8px">Ver todas en Trayectoria</button></div>';
  /* liga */
- var top=tb.slice(0,5);if(pos>5)top.push(c);
- h+='<div class="card"><h3>'+esc(lg.n)+'</h3><div class="tw" tabindex="0"><table><tr><th>#</th><th>Club</th><th>PJ</th><th>Pts</th></tr>'+top.map(function(x){var i=tb.indexOf(x)+1;return '<tr class="'+(x===c?'mine':'')+'"><td class="num">'+i+'</td><td>'+clubLink(x)+'</td><td class="num">'+x.pj+'</td><td class="num">'+x.pts+'</td></tr>';}).join('')+'</table></div>'+
+ /* los cinco primeros y tu club; el resto de filas salen si sobra sitio (js/altura.js) */
+ h+='<div class="card"><h3>'+esc(lg.n)+'</h3><div class="tw" tabindex="0"><table><tr><th>#</th><th>Club</th><th>PJ</th><th>Pts</th></tr>'+tb.map(function(x,j){var i=j+1;return '<tr class="'+(x===c?'mine">':i>5?'mas" hidden>':'">')+'<td class="num">'+i+'</td><td>'+clubLink(x)+'</td><td class="num">'+x.pj+'</td><td class="num">'+x.pts+'</td></tr>';}).join('')+'</table></div>'+
   '<button class="lnk small" data-a="go" data-id="career" data-k="comp" style="margin-top:8px">Ver clasificación completa</button></div>';
  return h;
 }

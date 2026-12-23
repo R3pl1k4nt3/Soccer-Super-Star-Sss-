@@ -688,3 +688,40 @@ button.lnk{min-height:32px}
 .np-it.me{border-color:rgba(245,197,66,.45)}
 .np-dt{display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}
 .np-it b{font-size:13.5px;line-height:1.25;display:block}
+/* ---------- aprovechar todo el alto de la pantalla (js/altura.js reparte y estira las tarjetas de las secciones) ---------- */
+.mas[hidden]{display:none!important}
+@media (min-width:1024px){.page{padding-bottom:10px}}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1023px){.page{padding-bottom:4px}}
+/* menú de partidas y creación: la tarjeta principal ocupa lo que queda */
+.setup-in{display:flex;flex-direction:column;min-height:100%}
+.setup-in>*{flex:none}
+.setup-in>.card{flex:1 0 auto;display:flex;flex-direction:column}
+.setup-in>.card>*{flex:none}
+.setup-in>.card>.slots{flex:1 0 auto;grid-auto-rows:1fr}
+.setup-in>.card>.vcards{flex:1 0 auto}
+.setup-in .vcard{justify-content:center;align-items:center;text-align:center;gap:10px;padding:20px}
+.setup-in .vcard b{font-size:clamp(20px,4vh,34px)}
+.setup-in .vcard span{font-size:15px;max-width:36ch}
+/* partido: jugada y crónica llegan hasta abajo */
+.md-in{min-height:100%;display:flex;flex-direction:column}
+.md-in>*{flex:none}
+.md-in>.mdgrid{flex:1 0 auto;align-items:stretch}
+.mdgrid>section:not(.card){display:flex;flex-direction:column}
+.mdgrid>section:not(.card)>.card:last-child{flex:1 0 auto}
+/* mientras corre el reloj, tus números llenan la caja de espera */
+.mdwait{display:flex;flex-direction:column}
+.mdwait>*{flex:none}
+.mdwait>.mdkv{flex:1 0 auto}
+.mdwait>.mdkv>div{display:flex;flex-direction:column;justify-content:center}
+.mdwait>.mdkv b{font-size:clamp(20px,min(7vh,8cqi),64px);line-height:1.1}
+.mdfeedc{display:flex;flex-direction:column;max-height:calc(100dvh - 140px)}
+.mdfeedc>h3{flex:none}
+.mdfeed{flex:1 1 0;min-height:0;max-height:none}
+@media (orientation:landscape) and (max-height:540px){.mdfeedc{max-height:calc(100dvh - 84px)}}
+@media (max-height:560px){.setup-in .vcard{padding:14px;gap:4px}}
+@media (max-width:860px) and (min-height:541px),(max-width:860px) and (orientation:portrait){
+ .md-in>.mdgrid{grid-template-rows:auto 1fr}
+ .mdfeedc{max-height:none}
+ .mdfeed{min-height:42vh}
+ .mdgrid:has(.mdwait) .mdfeed{min-height:24vh}
+}

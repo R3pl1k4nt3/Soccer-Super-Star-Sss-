@@ -85,6 +85,7 @@ function render(){
  var v=(VIEWS[S.tab]||viewHome)();
  app.innerHTML=sideHTML()+topHTML()+'<main id="view"><div class="page">'+(typeof mdBanner==='function'?mdBanner():'')+pageHead()+v+'</div></main>'+navHTML()+(UI.sq?squadHTML():'')+modalHTML()+(S.neg&&!S.summary?negHTML():'')+popHTML()+(UI.share?shareHTML():'')+busyH+
   toastsHTML();
+ if(typeof ajustarAlto==='function'){ajustarAlto();if(typeof LANG!=='undefined'&&LANG==='en')altoLuego();}
  if(UI.lastTab===S.tab&&$('#view'))$('#view').scrollTop=sc;else if($('#view'))$('#view').scrollTop=0;
  UI.lastTab=S.tab;
  }
