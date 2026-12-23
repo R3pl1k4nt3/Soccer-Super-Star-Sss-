@@ -17,13 +17,26 @@ Los scripts comparten el ámbito global y se cargan en este orden: datos → nú
 - **Estado de interfaz** que no se guarda: `UI` (competición elegida, pestañas internas, plantilla abierta).
 - **Versionado:** `S.v` y la clave de `localStorage` cambian cuando el formato es incompatible. La versión actual es la 5; las partidas anteriores no se cargan.
 
-## Animaciones 3D
+## Futbolistas y animaciones 3D
 
-`js3d/gestos.js` guarda cada gesto como una lista de posturas en ángulos del cuerpo y, al cargar los maniquíes, lo convierte en un `AnimationClip` para los dos esqueletos. No añade modelos que descargar.
+**El futbolista** es un guion de texto, `3d/fuente/futbolista.pipe`, escrito para [BOB](https://github.com/Bndrwe/bob) (MIT). Ahí están el cuerpo, la ropa, la cara, la barba, los 10 peinados y el esqueleto. Para cambiarlo se edita el guion y se genera de nuevo el modelo:
 
-- El pie de apoyo se clava con cinemática inversa y ningún pie atraviesa el césped.
+```
+bob eval --out 3d/futbolista.glb 3d/fuente/futbolista.pipe
+bob eval -q --render futbolista.png 3d/fuente/futbolista.pipe   # imagen para revisarlo
+```
+
+- BOB solo hace falta en el ordenador donde se genera (Linux x86-64); el juego carga el `.glb`.
+- Los colores no van en el modelo: `footballerMaterial()`, en `js3d/escena.js`, pinta cada pieza según su material (rayas, dorsal, escudo, manga larga, medias, guantes, traje de gala). No cambies los nombres de piezas, materiales ni huesos.
+- `makePlayer()` une en una sola malla las piezas que lleva cada jugador, así que cada uno se dibuja de una vez.
+
+**Los movimientos** están en `js3d/gestos.js`: cada gesto es una lista de posturas en ángulos del cuerpo que se convierte en un `AnimationClip` la primera vez que se usa.
+
+- El pie de apoyo se clava con cinemática inversa y ningún pie atraviesa el césped. Brazos, tronco y cabeza llevan inercia (`inercia()`): llegan un poco tarde y se pasan un poco.
 - Cada gesto sabe en qué segundo y en qué punto toca el balón. En `js3d/escena.js`, `golpea()` coloca al jugador para que coincidan y `vuela()` elige la parada del portero según adónde va el balón.
+- `luego` dice con qué sigue el jugador al acabar (trotar, esperar…), para que no se quede congelado.
 - Para retocar un gesto se cambian los números de su lista. Si cambia el momento del contacto, basta con ajustar `contacto`.
+- Correr, caminar, sentarse, bailar o caerse vienen de Quaternius (CC0). `3d/movimientos-a.glb` y `-b.glb` guardan solo los giros de los huesos, sin muñeco, y se pasan a nuestro futbolista al usarlos.
 
 ## Modelo de datos
 

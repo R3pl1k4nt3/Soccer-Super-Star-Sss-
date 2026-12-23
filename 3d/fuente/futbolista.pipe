@@ -1,0 +1,102 @@
+# Futbolista de Estrella del Balon, escrito en BOB (https://github.com/Bndrwe/bob).
+# Generar el modelo:   bob eval --out 3d/futbolista.glb 3d/fuente/futbolista.pipe
+# Verlo en una imagen: bob eval -q --render futbolista.png 3d/fuente/futbolista.pipe
+#
+# Metros y grados. Mira hacia -y, su izquierda es +x y arriba es +z.
+# El juego pinta cada parte por su material y ensena un solo pelo_*: no cambies esos nombres ni los de los huesos.
+smooth(60)
+render(size=(900,1100), spp=48)
+rig = skeleton([("hips",(0,0.02,0.93),(0,0.012,1.05),0), ("spine_01",0,(0,0.010,1.13),"hips"), ("spine_02",0,(0,0.008,1.23),"spine_01"), ("spine_03",0,(0,0.012,1.485),"spine_02"),
+  ("neck",0,(0,0,1.575),"spine_03"), ("head",0,(0,0,1.80),"neck"),
+  ("shoulder_l",(0.03,0.005,1.44),(0.178,0.012,1.432),"spine_03"), ("upperarm_l",0,(0.347,0.016,1.222),"shoulder_l"), ("forearm_l",0,(0.498,-0.022,1.012),"upperarm_l"),
+  ("hand_l",0,(0.545,-0.036,0.94),"forearm_l"), ("fingers_l",0,(0.558,-0.040,0.875),"hand_l"),
+  ("thigh_l",(0.092,0.008,0.925),(0.096,0.002,0.515),"hips"), ("shin_l",0,(0.096,0.022,0.098),"thigh_l"), ("foot_l",0,(0.098,-0.112,0.03),"shin_l"), ("toe_l",0,(0.100,-0.170,0.03),"foot_l")])
+p = pose(rig)
+
+def both(m) = m | mirror(x)
+def ring(z, y, rx, ry, e=1, n=32) = [(rx*abs(cos(2*pi*i/n))**e*(1 if cos(2*pi*i/n)>0 else -1), y+ry*abs(sin(2*pi*i/n))**e*(1 if sin(2*pi*i/n)>0 else -1), z) for i in range(n)]
+def oval(sx, sy, sz, at, n=28) = sphere(1, segs=n, rings=n*5//7) | scale(sx,sy,sz) | move(at[0],at[1],at[2])
+
+# ---- camiseta: pecho ancho, cintura con caida de tela, mangas sueltas
+_torso = loft([ring(0.905,0.020,0.178,0.136), ring(0.95,0.018,0.174,0.130), ring(1.05,0.012,0.160,0.112), ring(1.16,0.008,0.167,0.114), ring(1.27,0.004,0.182,0.130),
+  ring(1.35,0.006,0.188,0.128), ring(1.405,0.012,0.176,0.108), ring(1.445,0.016,0.138,0.088), ring(1.475,0.016,0.090,0.070), ring(1.50,0.014,0.060,0.058)])
+_manga = tube([(0.105,0.014,1.408),(0.165,0.013,1.394),(0.225,0.013,1.344),(0.283,0.014,1.278),(0.318,0.014,1.238)], [0.050,0.064,0.064,0.065,0.069], segs=24)
+_camiseta = join(_torso, both(_manga), both(oval(0.085,0.034,0.062,(0.078,-0.088,1.325))), both(oval(0.075,0.045,0.10,(0.085,0.080,1.33))), both(oval(0.075,0.062,0.052,(0.125,0.014,1.402)))) | remesh(0.012) | cut(box(1,1,0.2,at=(0,0,0.823))) | cut(both(box(0.3,0.3,0.1) | rot(0,-40,0) | move(0.335,0.014,1.215))) | decimate(0.3)
+_cuello = torus(0.064,0.0085,segs=24,rings=6) | scale(1,0.95,1) | rot(10,0,0) | move(0,0.010,1.492)
+
+# ---- pantalon corto
+_cadera = loft([ring(0.80,0.012,0.158,0.112), ring(0.86,0.014,0.170,0.124), ring(0.92,0.012,0.158,0.112), ring(0.97,0.010,0.146,0.098)])
+_pernera = tube([(0.080,0.012,0.86),(0.098,0.010,0.78),(0.106,0.008,0.69),(0.110,0.006,0.60)], [0.092,0.094,0.093,0.097], segs=28)
+_pantalon = join(_cadera, both(_pernera), both(oval(0.088,0.075,0.095,(0.072,0.050,0.850)))) | remesh(0.012) | cut(box(1,1,0.1,at=(0,0,0.575))) | decimate(0.32)
+
+# ---- piernas: cuadriceps, rodilla y gemelo
+_muslo = join(tube([(0.094,0.008,0.80),(0.098,0.004,0.70),(0.099,-0.002,0.61),(0.097,-0.004,0.535),(0.096,-0.002,0.49),(0.096,0.008,0.43),(0.096,0.014,0.36)], [0.036,0.050,0.066,0.056,0.052,0.052,0.054], segs=28), oval(0.030,0.022,0.036,(0.096,-0.044,0.520))) | remesh(0.012) | decimate(0.3)
+_media = join(tube([(0.096,0.006,0.455),(0.097,0.014,0.40),(0.098,0.022,0.34),(0.097,0.022,0.27),(0.096,0.020,0.19),(0.096,0.020,0.12),(0.096,0.020,0.07)], [0.056,0.061,0.064,0.057,0.045,0.040,0.042], segs=28), torus(0.0555,0.0075,segs=32,rings=10,at=(0.096,0.007,0.450))) | remesh(0.010) | decimate(0.3)
+
+# ---- botas: talon, empeine y punta sobre suela con tacos
+_bota = join(tube([(0.096,0.040,0.062),(0.096,0.000,0.066),(0.098,-0.060,0.052),(0.101,-0.120,0.040),(0.101,-0.158,0.035)], [0.040,0.045,0.043,0.040,0.028], segs=26), tube([(0.096,0.020,0.105),(0.096,0.018,0.06)], [0.044,0.044], segs=24)) | remesh(0.009) | bisect(normal=(0,0,-1), offset=-0.012) | decimate(0.4)
+_suela = loft([ring(0.004,-0.055,0.036,0.128,0.9), ring(0.016,-0.055,0.043,0.137,0.9), ring(0.024,-0.055,0.042,0.135,0.9)]) | move(0.099,0,0)
+
+# ---- brazos y manos
+_brazo = join(tube([(0.275,0.014,1.310),(0.310,0.015,1.268),(0.347,0.016,1.222),(0.385,0.010,1.172),(0.440,-0.006,1.094),(0.494,-0.021,1.018)], [0.040,0.044,0.040,0.043,0.035,0.026], segs=24), oval(0.026,0.024,0.05,(0,0,0)) | rot(0,-39,0) | move(0.312,-0.006,1.272)) | remesh(0.011) | decimate(0.45)
+_palma = oval(0.017,0.040,0.050,(0,0,0)) | rot(0,-34,0) | move(0.522,-0.030,0.974)
+_mano = join(tube([(0.485,-0.018,1.030),(0.512,-0.026,0.990)], [0.026,0.024], segs=20), _palma,
+  [tube([(0.534,-0.030+0.018*k,0.950),(0.552,-0.034+0.019*k,0.915),(0.556,-0.038+0.018*k,0.880+0.006*abs(k))], [0.0105,0.0098,0.0078], segs=12) for k in (-1.5,-0.5,0.5,1.5)],
+  tube([(0.510,-0.056,0.985),(0.520,-0.082,0.955),(0.534,-0.090,0.925)], [0.0125,0.011,0.0085], segs=12)) | remesh(0.0055) | decimate(0.35)
+
+# ---- cabeza: secciones de la barbilla a la coronilla (z, centro, medio ancho, medio fondo)
+_secc = [(1.566,-0.052,0.012,0.018),(1.574,-0.046,0.030,0.036),(1.592,-0.034,0.045,0.055),(1.618,-0.020,0.057,0.071),(1.648,-0.008,0.066,0.083),(1.680,0.000,0.071,0.089),(1.712,0.004,0.0745,0.0935),
+  (1.744,0.007,0.0735,0.0925),(1.770,0.009,0.065,0.082),(1.789,0.010,0.048,0.062),(1.800,0.010,0.026,0.034),(1.803,0.010,0.006,0.008)]
+def craneo(e) = loft([ring(q[0]+e*(q[0]-1.66)/0.14, q[1], q[2]+e, f[2]+e, 0.94) for q,f in zip(spline([(q[0],q[1],q[2]) for q in _secc],3), spline([(q[0],q[1],q[3]) for q in _secc],3))])
+_nariz = tube(spline([(0,-0.080,1.705),(0,-0.091,1.684),(0,-0.1005,1.664),(0,-0.086,1.653)],4), [0.0055,0.006,0.0065,0.007,0.008,0.009,0.0095,0.010,0.0105,0.0105,0.009,0.007,0.005], segs=16)
+_oreja = oval(0.0065,0.017,0.027,(0,0,0)) | rot(-8,0,12) | move(0.0765,0.004,1.678)
+_cuello2 = tube([(0,0.020,1.44),(0,0.018,1.52),(0,0.010,1.60),(0,0.004,1.65)], [0.066,0.055,0.051,0.050], segs=28)
+_cabeza = join(craneo(0), _nariz, both(_oreja), _cuello2) | remesh(0.0055) | decimate(0.27)
+_ojo = both(oval(0.0125,0.0075,0.0068,(0.0285,-0.0805,1.690),14) | rot(0,0,14,origin=(0.0285,-0.0805,1.690)))
+_iris = both(oval(0.0054,0.003,0.0058,(0.0278,-0.0872,1.690),14))
+_ceja = both(tube([(0.0145,-0.0900,1.7065),(0.029,-0.0875,1.7105),(0.044,-0.0770,1.7060)], [0.0026,0.0034,0.0018], segs=8))
+_boca = tube(spline([(-0.022,-0.0835,1.6285),(-0.011,-0.0905,1.6262),(0,-0.0925,1.6268),(0.011,-0.0905,1.6262),(0.022,-0.0835,1.6285)],3), 0.0024, segs=8)
+_casco = craneo(0.0075) | cut(box(0.4,0.20,0.3,at=(0,-0.150,1.585)) | rot(-14,0,0,origin=(0,-0.05,1.735))) | cut(box(0.4,0.105,0.3,at=(0,-0.02,1.545))) | cut(box(0.4,0.16,0.12,at=(0,-0.048,1.60))) | cut(box(0.4,0.4,0.2,at=(0,0.05,1.53)))
+_mechon = [oval(0.016,0.034,0.012,(0,0,0)) | rot(20-14*rand(k),0,24*rand(k,seed=4)-12) | move(0.0145*(k%7-3), -0.066+0.036*(k//7)+0.008*rand(k,seed=2), 1.780+(0.017 if k>6 else 0)-0.0013*(k%7-3)*(k%7-3)) for k in range(21)]
+_barba = craneo(0.0045) | cut(box(0.4,0.4,0.3,at=(0,0,1.797))) | cut(box(0.4,0.2,0.3,at=(0,0.128,1.6))) | cut(oval(0.027,0.05,0.0085,(0,-0.09,1.6275)))
+_rapado = craneo(0.0028) | cut(box(0.4,0.20,0.3,at=(0,-0.150,1.585)) | rot(-14,0,0,origin=(0,-0.05,1.735))) | cut(box(0.4,0.105,0.3,at=(0,-0.02,1.545))) | cut(box(0.4,0.16,0.12,at=(0,-0.048,1.60))) | cut(box(0.4,0.4,0.2,at=(0,0.05,1.53)))
+def en_craneo(a, h, e) = (sin(radians(a))*cos(radians(h))*(0.0745+e), 0.008+cos(radians(a))*cos(radians(h))*(0.092+e), 1.712+sin(radians(h))*(0.090+e))
+_rizos = [sphere(0.0185, segs=10, rings=7, at=en_craneo(a+18*(h//25%2), h, 0.006)) for h in (12,36,60,84) for a in range(-108,109,36)] + [sphere(0.019, segs=10, rings=7, at=(0.022*k,-0.058-0.006*(k%2),1.782)) for k in (-2,-1,0,1,2)]
+_tupe = [oval(0.017,0.044,0.017,(0,0,0)) | rot(-26-8*rand(k),0,10*(k-2.5)) | move(0.017*(k-2.5), -0.066, 1.799-0.0012*(k-2.5)*(k-2.5)) for k in range(6)]
+_melena = join(_casco, tube([(0,0.050,1.74),(0,0.072,1.66),(0,0.070,1.58),(0,0.064,1.52)], [0.062,0.064,0.060,0.040], segs=24) | scale(1.18,1,1), both(tube([(0.066,0.010,1.735),(0.078,0.022,1.66),(0.074,0.034,1.57)], [0.020,0.024,0.014], segs=12)))
+_coleta = join(_casco, sphere(0.020, segs=14, rings=10, at=(0,0.108,1.745)), tube(spline([(0,0.108,1.745),(0,0.148,1.72),(0,0.150,1.64),(0,0.136,1.565)],4), [0.017,0.022,0.024,0.025,0.026,0.026,0.026,0.025,0.023,0.020,0.016,0.012,0.007], segs=14))
+_mono = join(_casco, oval(0.036,0.034,0.032,(0,0.082,1.805)))
+_rastas = join(_casco, [tube(spline([en_craneo(a,28,0.004), en_craneo(a,2,0.018), (sin(radians(a))*0.098,0.014+cos(radians(a))*0.106,1.60+0.018*rand(a+200))],3), 0.0105, segs=8) for a in range(-100,101,18)])
+
+def talla(m) = m | scale(1.09,1.07,1.06) | move(0,0,-0.137)
+
+piel = "#e6b48c"
+camiseta = _camiseta | bind(p, ["hips","spine_01","spine_02","spine_03","shoulder_l","shoulder_r","upperarm_l","upperarm_r"]) | mat("camiseta", color="#1466c0", roughness=0.8)
+cuello = _cuello | bind(p, ["spine_03","neck"]) | mat("vivo", color="#ffffff", roughness=0.8)
+pantalon = _pantalon | bind(p, ["hips","spine_01","thigh_l","thigh_r"]) | mat("pantalon", color="#f2f2f2", roughness=0.8)
+piernas = both(_muslo) | bind(p, ["thigh_l","shin_l","thigh_r","shin_r"]) | mat("piernas", color=piel, roughness=0.55)
+medias = both(_media) | bind(p, ["shin_l","foot_l","shin_r","foot_r"]) | mat("medias", color="#1466c0", roughness=0.85)
+botas = both(_bota) | bind(p, ["foot_l","toe_l","foot_r","toe_r"]) | mat("botas", color="#f2591a", roughness=0.35)
+suelas = both(_suela) | bind(p, ["foot_l","toe_l","foot_r","toe_r"]) | mat("suelas", color="#1f1f24", roughness=0.6)
+brazos = both(_brazo) | bind(p, ["upperarm_l","forearm_l","hand_l","upperarm_r","forearm_r","hand_r"]) | mat("brazos", color=piel, roughness=0.55)
+manos = both(_mano) | bind(p, ["forearm_l","hand_l","fingers_l","forearm_r","hand_r","fingers_r"]) | mat("manos", color=piel, roughness=0.55)
+cabeza = _cabeza | talla() | bind(p, ["spine_03","neck","head"]) | mat("cabeza", color=piel, roughness=0.55)
+ojos = _ojo | talla() | bind(p, "head") | mat("ojos", color="#f2f2f2", roughness=0.2)
+iris = _iris | talla() | bind(p, "head") | mat("iris", color="#1f140d", roughness=0.15)
+boca = _boca | talla() | bind(p, "head") | mat("boca", color="#8c4538", roughness=0.6)
+cejas = _ceja | talla() | bind(p, "head") | mat("pelo", color="#2a1a10", roughness=0.7)
+barba = _barba | remesh(0.0055) | decimate(0.4) | talla() | bind(p, "head") | mat("pelo", color="#2a1a10", roughness=0.75)
+
+# ---- peinados: ra rapado, co corto, de degradado, tu tupe, ri rizos, af afro, me melena, co2 coleta, mo mono, rs rastas
+def peinado(m, v=0.0075, f=0.35) = m | remesh(v) | decimate(f) | talla() | bind(p, "head") | mat("pelo", color="#2a1a10", roughness=0.75)
+pelo_ra = _rapado | talla() | bind(p, "head") | mat("pelo", color="#2a1a10", roughness=0.75)
+pelo_co = peinado(join(_casco, _mechon))
+pelo_de = peinado(join(_rapado, _mechon), 0.006, 0.3)
+pelo_tu = peinado(join(_rapado, _tupe, _mechon), 0.006, 0.3)
+pelo_ri = peinado(join(_casco, _rizos))
+pelo_af = peinado(oval(0.136,0.146,0.128,(0,0.022,1.758)) | cut(box(0.4,0.24,0.3,at=(0,-0.166,1.592))) | cut(box(0.4,0.17,0.3,at=(0,-0.02,1.535))), 0.009, 0.4)
+pelo_me = peinado(_melena)
+pelo_co2 = peinado(_coleta)
+pelo_mo = peinado(_mono)
+pelo_rs = peinado(_rastas, 0.007, 0.25)
+camera((1.7,-3.3,1.35), (0.0,0,0.92), fov=30)
