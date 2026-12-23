@@ -392,7 +392,7 @@ function bizSummary(){
  h+='<div class="card"><h3>Fondo de inversión</h3><div class="rowb"><span>Saldo</span><b class="num">'+fmt(S.fund)+'</b></div><div class="small mut">Rinde de media un 0,25% por semana, con altibajos. Puedes perder dinero.</div>'+
   '<div class="btns" style="margin-top:10px"><button class="go alt" data-a="fundin" data-n="25">Aportar 25%</button><button class="go alt" data-a="fundin" data-n="100">Aportar todo</button><button class="go alt full '+(S.fund>0?'':'dis')+'" data-a="fundout">Retirar todo</button></div></div>';
  var L=S.bizLog||[];
- h+='<div class="card"><h3>Noticias de tus negocios</h3>'+(L.length?L.slice(0,6).map(function(l){return '<div class="ev"><b style="min-width:74px;font-size:13px">'+l.t+'</b><span>'+esc(l.m)+'</span></div>';}).join(''):'<p class="small mut">Sin novedades.</p>')+'</div>';
+ h+='<div class="card"><h3>Noticias de tus negocios</h3>'+(L.length?L.slice(0,30).map(function(l,i){return '<div class="ev'+(i>5?' mas" hidden>':'">')+'<b style="min-width:74px;font-size:13px">'+l.t+'</b><span>'+esc(l.m)+'</span></div>';}).join(''):'<p class="small mut">Sin novedades.</p>')+'</div>';
  return h;
 }
 function bizSpons(){

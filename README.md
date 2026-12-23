@@ -151,6 +151,7 @@ Al abrir el juego aparece el **menú de partidas**: tres huecos para tener varia
 | `js/tarjetas.js` | Tarjetas, expulsiones, ciclo de amarillas y sanciones |
 | `js/objetos.js` | Protecciones (espinilleras, tobilleras, medias, plantillas, GPS) y servicios nuevos |
 | `js/inicio.js` | Pestaña Inicio, bandeja y secciones agrupadas |
+| `js/altura.js` | Reparte y alarga las tarjetas de cada sección para que lleguen hasta el final de la pantalla; las listas enseñan más filas si sobra sitio (`class="mas" hidden`) |
 | `js/directo.js` | Pantalla única del partido (marcador fijo, jugada, crónica, salir y volver), resumen final y rueda de prensa |
 | `js/prensa.js` | Ruedas de prensa: banco de preguntas, contexto del momento y efectos de cada respuesta según el tono |
 | `js/lang-en.js` | Versión en inglés: traduce lo que se ve en pantalla con un diccionario de frases y palabras; selector de idioma en el menú y en Carrera |
