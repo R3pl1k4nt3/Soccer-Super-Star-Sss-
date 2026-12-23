@@ -848,10 +848,11 @@ function makePlayer(kind,colorOrCfg,extra){
    a.clampWhenFinished=!!once;
    if(speed)a.timeScale=speed;else a.timeScale=1;
    if(P.cur&&P.cur!==a)P.cur.crossFadeTo(a,fade||0.18,false);
-   a.play();P.cur=a;
+   /* sin animación previa se coloca ya en la primera postura: si no, se vería un fotograma en cruz */
+   const nuevo=!P.cur;a.play();P.cur=a;if(nuevo)mixer.update(0);
   },
   /* tocar el balón dentro de `falta` segundos */
-  gesto(name,falta,fade){P.play(name,fade||0.001,true);P.cur.time=Math.max(0,P.contacto(name)-falta);P.hecho=name;},
+  gesto(name,falta,fade){P.play(name,fade||0.001,true);P.cur.time=Math.max(0,P.contacto(name)-falta);mixer.update(0);P.hecho=name;},
   gestoUna(name,falta,fade){if(P.hecho!==name)P.gesto(name,falta,fade);},
   contacto:name=>clips[name].userData.contacto,
   /* centro del balón en el contacto: respecto al jugador, en el campo, y dónde colocarse para que coincida con un punto */
@@ -1752,7 +1753,12 @@ const SCENES={
 
 /* ---------- reproducción con cámara lenta, HUD y limpieza GPU ---------- */
 export function debugStep(n,dt){return ACTIVE&&ACTIVE.step?ACTIVE.step(n,dt||1/30):-1;}
-export function supported(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){return false;}}
+/* se comprueba una sola vez: cada prueba abre un contexto WebGL y, a partir de unos 16, el navegador cierra el de las escenas */
+let WEBGL=null;
+export function supported(){
+ if(WEBGL===null)try{const c=document.createElement('canvas');WEBGL=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){WEBGL=false;}
+ return WEBGL;
+}
 
 export async function play(kind,o){
  if(!SCENES[kind]||!supported())return false;
